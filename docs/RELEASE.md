@@ -9,7 +9,7 @@ The independent Notch Study package is unsigned and intended for internal testin
 3. Open **Actions → Windows package → Run workflow** on the reviewed commit. Leave **installer** off for the portable x64 ZIP, or turn it on to add the per-user NSIS installer.
 4. Download the `notch-study-windows-x64` artifact from the completed run. It expires after seven days. Extract the outer artifact, then extract the application ZIP into its own folder; run `Notch Study.exe` without moving the executable away from its runtime files. Compare the ZIP's SHA‑256 using `Get-FileHash -Algorithm SHA256 <zip path>` and `SHA256SUMS.txt`.
 
-Packaging uses pinned Electron and electron-builder with a locked dependency tree. The workflow ignores npm lifecycle scripts and obtains the correct Electron runtime during packaging. Before uploading, it checks ZIP integrity, x64 PE format, essential runtime files, and the ASAR entry point and exact source payload. It verifies the optional installer is a PE file and writes hashes for both artifacts. This is structural verification, not a claim that the application was launched or installed on Windows. The current npm audit has no high or critical findings. It still flags a moderate advisory in the build-only glob dependency; keep checkout paths free of literal braces and package reviewed source only. The shipped ASAR has no npm runtime dependencies.
+Packaging uses pinned Electron and electron-builder with a locked dependency tree. The workflow ignores npm lifecycle scripts and obtains the correct Electron runtime during packaging. Before uploading, it checks ZIP integrity, x64 PE format, essential runtime files, and the ASAR entry point and exact source payload. It verifies the optional installer is a PE file and writes hashes for both artifacts. A second step launches the exact unpacked Windows executable and checks collapse/reopen, action cancellation, and storage across process restarts. This workflow is staged but has not yet run on Windows. It does not test installer install/uninstall or real monitor/compositor behaviour. The current npm audit has no high or critical findings. It still flags a moderate advisory in the build-only glob dependency; keep checkout paths free of literal braces and package reviewed source only. The shipped ASAR has no npm runtime dependencies.
 
 ## Local equivalent
 
@@ -28,3 +28,9 @@ For the optional installer, use a clean `dist/`, run `npm run pack:win:installer
 ## Before distributing to anyone else
 
 On a Windows test account, verify first launch from the extracted ZIP, notch expand/collapse, Windows scaling and multi-monitor placement, data surviving restart, prompt cancellation without opening a browser, and exit from the app. For NSIS also verify install and uninstall. The unsigned preview may produce a SmartScreen warning; do not ask users to disable their protections. Signing and any wider release are separate decisions.
+
+## Native smoke test
+
+Use Playwright 1.65.2 as a development-only dependency (or pass its installed `playwright/test` path as `PLAYWRIGHT_MODULE`). Run `node qa/native-smoke.cjs` against the local Electron install. Set `ELECTRON_EXE` and `NOTCH_PACKAGED=1` to test a packaged executable. The test uses a disposable profile and cancels the external action.
+
+On Linux without a display server, `ELECTRON_HEADLESS=1` starts the actual Electron process using Chromium’s 1440×900 [virtual screen](https://chromium.googlesource.com/chromium/src/+/main/components/headless/screen_info/README.md). Use `NOTCH_APP_PATH` to load the ZIP’s extracted `resources/app.asar` with the matching Linux Electron version. That verifies the shipped app code and preload, but not the Windows executable, native compositor, or always-on-top.

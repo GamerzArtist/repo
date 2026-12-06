@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 ROOT = Path.cwd()
-DIST = ROOT / "dist"
+DIST = Path(os.environ.get("NOTCH_DIST", ROOT / "dist"))
 PACKAGE = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
 STEM = f"Notch-Study-{PACKAGE['version']}-win-x64"
 ZIP = DIST / f"{STEM}.zip"
