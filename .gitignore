@@ -1,0 +1,11 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+*.log
+*.zip
+*Preview.html
+Enoch - Reference vs Build.png
+evidence/
+.env*
+.DS_Store

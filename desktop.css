@@ -1,0 +1,6 @@
+html.desktop,html.desktop body,html.desktop #desktop, html.desktop .desktop-shell{background:transparent!important}
+html.desktop #desktop::before,html.desktop #desktop::after{display:none!important}
+html.desktop #desktop{height:100vh!important;min-height:0!important;overflow:hidden}
+html.desktop .menu,html.desktop #desktop,html.desktop .credit,html.desktop .desktop-chrome,html.desktop .desktop-copy,html.desktop .backdrop,html.desktop .desktop-hint,html.desktop .desktop-menu,html.desktop .workspace-meta{display:none!important}
+html.desktop #notch{width:min(500px,calc(100% - 24px));box-shadow:none}
+html.desktop #notch[data-open=false]{width:min(204px,calc(100% - 24px))}

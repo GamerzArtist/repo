@@ -1,0 +1,22 @@
+appId: study.notch.desktop
+productName: Notch Study
+asar: true
+npmRebuild: false
+directories:
+  output: dist
+files:
+  - package.json
+  - desktop.cjs
+  - desktop.css
+  - preload.cjs
+  - index.html
+  - app.js
+  - core.js
+  - style.css
+  - assets/companion.svg
+win:
+  artifactName: Notch-Study-${version}-win-${arch}.${ext}
+  signAndEditExecutable: false
+nsis:
+  artifactName: Notch-Study-${version}-win-${arch}-setup.${ext}
+  perMachine: false
