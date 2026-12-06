@@ -44,7 +44,7 @@ with ZipFile(ZIP) as archive, TemporaryDirectory() as temp:
         if pe_machine(executable) != 0x8664:
             raise ValueError("application executable is not AMD64")
     asar_name = exes[0].parent / "resources" / "app.asar"
-    for runtime in ("chrome_elf.dll", "icudtl.dat", "resources.pak", "locales/en-US.pak"):
+    for runtime in ("ffmpeg.dll", "icudtl.dat", "resources.pak", "locales/en-US.pak"):
         if exes[0].parent / runtime not in names:
             raise ValueError(f"missing Electron runtime file: {runtime}")
     bundle = Path(temp) / "app.asar"

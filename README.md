@@ -2,6 +2,8 @@
 
 A local-first desktop notch assistant, independently built from observations of Enoch’s public demos. This is not the Enoch product. No Enoch code, proprietary character artwork, account data or desktop binaries are included.
 
+[Desktop render](docs/screens/desktop.jpg) · [Narrow browser render](docs/screens/narrow.jpg) · [Windows build instructions](docs/RELEASE.md)
+
 ## Run and test
 
 Install Node.js 24, then run `npm ci` and `npm start`. This opens the Electron notch. Escape collapses it; Ctrl+Shift+Q quits. See [Windows packaging and release checks](docs/RELEASE.md) before distributing a build. The interface can also be tested from a local development server with the existing split HTML, style and script files.
