@@ -88,6 +88,13 @@ with sync_playwright() as p:
     expect(page.locator("#focus-toggle")).to_have_attribute("aria-pressed","true")
     page.locator("#focus-toggle").click()
     expect(page.locator("#focus-toggle")).to_have_attribute("aria-pressed","false")
+    nav(page,"settings")
+    page.locator("#clear-samples").click()
+    expect(page.locator("#clear-samples")).not_to_be_visible()
+    page.reload()
+    nav(page,"tasks")
+    expect(page.locator("#task-list li")).to_have_count(1)
+    expect(page.get_by_role("checkbox",name="Check Whole")).to_be_checked()
     ctx.clear_cookies()
     page.evaluate("localStorage.clear()")
     for width in [320,390]:
@@ -101,4 +108,4 @@ with sync_playwright() as p:
         if width==390:page.screenshot(path=shot/"Phone.png")
     assert not errors,errors
     b.close()
-print(json.dumps({"status":"pass","viewports":[1440,390,320],"notch_expanded":geom,"notch_collapsed":collapsed,"verified":["keyboard open/close","planner add and complete","goal counting","focus","mute","rename & avatar","consent deny/approve with outbound URL mocked, and unknown command","reminder expiry, no repeated delivery after reload","reload persistence","no layout overflow and no page errors"]},indent=2))
+print(json.dumps({"status":"pass","viewports":[1440,390,320],"notch_expanded":geom,"notch_collapsed":collapsed,"verified":["keyboard open/close","planner add and complete","goal counting","focus","mute","rename & avatar","consent deny/approve with outbound URL mocked, and unknown command","reminder expiry, no repeated delivery after reload","reload persistence","sample cleanup preserves user tasks","no layout overflow and no page errors"]},indent=2))
