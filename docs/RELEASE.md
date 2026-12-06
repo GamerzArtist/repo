@@ -1,10 +1,10 @@
-# Private Windows build handoff
+# Windows build and verification
 
 The independent EnochEvilClone package is unsigned and intended for internal testing. This process does not create a public release, publish a package, deploy anything, or require signing secrets.
 
 ## GitHub Actions
 
-1. Keep the repository private. Ensure Actions are enabled and add the workflow to the default branch.
+1. Ensure Actions are enabled and the workflow is present on the default branch.
 2. **CI** runs the Node tests and both local, credential-free Chromium tests on pull requests and pushes, with read-only repository access.
 3. Open **Actions → Windows package → Run workflow** on the reviewed commit. Leave **installer** off for the portable x64 ZIP, or turn it on to add the per-user NSIS installer.
 4. Download the `enoch-evil-clone-windows-x64` artifact from the completed run. It expires after seven days. Extract the outer artifact, then extract the application ZIP into its own folder; run `EnochEvilClone.exe` without moving the executable away from its runtime files. Compare the ZIP's SHA‑256 using `Get-FileHash -Algorithm SHA256 <zip path>` and `SHA256SUMS.txt`.
