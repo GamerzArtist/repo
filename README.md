@@ -1,6 +1,6 @@
 # EnochEvilClone
 
-A local-first desktop notch assistant, independently built from observations of Enoch’s public demos. This is not the Enoch product. No Enoch code, proprietary character artwork, account data or desktop binaries are included.
+A free, open-source, local-first desktop notch assistant inspired by [Enoch](https://enoch.monster13liar.xyz/) by [@monster13liar](https://x.com/monster13liar). This is an independent project, not affiliated with or endorsed by Enoch or its creator. No Enoch source code, proprietary artwork, account data or desktop binaries are included.
 
 [Desktop render](docs/screens/desktop.jpg) · [Narrow browser render](docs/screens/narrow.jpg) · [Windows build instructions](docs/RELEASE.md)
 
@@ -32,3 +32,7 @@ The sample tasks are removable in Settings without touching your own tasks. Task
 
 - [Enoch public demo](https://enoch.monster13liar.xyz/): “Click through a day”, Control Center, and the simulated desktop notch. The 660 px film layout is separate from the 500 px interactive demo.
 - [REA](https://github.com/morluto/rea) v7.0.0: its `analyze-javascript-application` command ran on public `center.js` and `gs.js` to ground observations about the browser demo. These scripts are not included or executed by this app. Nothing about native behaviour was inferred from the web demo alone.
+
+## License
+
+The original source and artwork in this repo are available under the [MIT License](LICENSE). No payment, subscription or account is required to build or use the local features. Electron and other third-party dependencies retain their own licenses.

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Independent, local-first notch assistant study.",
   "private": true,
+  "license": "MIT",
   "main": "desktop.cjs",
   "scripts": {
     "start": "electron .",
