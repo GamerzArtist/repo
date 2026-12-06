@@ -1,4 +1,4 @@
-"""Enabled Chromium regression for the offline Notch Study prototype."""
+"""Enabled Chromium regression for the offline EnochEvilClone prototype."""
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory

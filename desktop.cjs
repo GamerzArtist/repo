@@ -1,6 +1,12 @@
 "use strict";
 const {app,BrowserWindow,Menu,ipcMain,screen,shell} = require("electron");
 const path = require("node:path");
+const {existsSync} = require("node:fs");
+// Keep existing local tasks available after the rename. Do not override a supplied profile.
+if (!process.argv.some(arg => arg === "--user-data-dir" || arg.startsWith("--user-data-dir="))) {
+  const previousProfile = path.join(app.getPath("appData"), "Notch Study");
+  if (!existsSync(app.getPath("userData")) && existsSync(previousProfile)) app.setPath("userData", previousProfile);
+}
 const {pathToFileURL} = require("node:url");
 const localPage=path.join(__dirname,"index.html");
 const trustedPage=pathToFileURL(localPage).href;
@@ -32,7 +38,7 @@ function create(){
   notch.loadFile(localPage);
 }
 app.whenReady().then(()=>{
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:"Notch Study",submenu:[{role:"quit"}]}]));
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:"EnochEvilClone",submenu:[{role:"quit"}]}]));
   ipcMain.on("notch:resize",(event,open)=>{
     if(!trusted(event)||typeof open!=="boolean")return;
     expanded=open;

@@ -1,4 +1,4 @@
-# Notch Study
+# EnochEvilClone
 
 A local-first desktop notch assistant, independently built from observations of Enoch’s public demos. This is not the Enoch product. No Enoch code, proprietary character artwork, account data or desktop binaries are included.
 

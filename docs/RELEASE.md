@@ -1,13 +1,13 @@
 # Private Windows build handoff
 
-The independent Notch Study package is unsigned and intended for internal testing. This process does not create a public release, publish a package, deploy anything, or require signing secrets.
+The independent EnochEvilClone package is unsigned and intended for internal testing. This process does not create a public release, publish a package, deploy anything, or require signing secrets.
 
 ## GitHub Actions
 
 1. Keep the repository private. Ensure Actions are enabled and add the workflow to the default branch.
 2. **CI** runs the Node tests and both local, credential-free Chromium tests on pull requests and pushes, with read-only repository access.
 3. Open **Actions → Windows package → Run workflow** on the reviewed commit. Leave **installer** off for the portable x64 ZIP, or turn it on to add the per-user NSIS installer.
-4. Download the `notch-study-windows-x64` artifact from the completed run. It expires after seven days. Extract the outer artifact, then extract the application ZIP into its own folder; run `Notch Study.exe` without moving the executable away from its runtime files. Compare the ZIP's SHA‑256 using `Get-FileHash -Algorithm SHA256 <zip path>` and `SHA256SUMS.txt`.
+4. Download the `enoch-evil-clone-windows-x64` artifact from the completed run. It expires after seven days. Extract the outer artifact, then extract the application ZIP into its own folder; run `EnochEvilClone.exe` without moving the executable away from its runtime files. Compare the ZIP's SHA‑256 using `Get-FileHash -Algorithm SHA256 <zip path>` and `SHA256SUMS.txt`.
 
 Packaging uses pinned Electron and electron-builder with a locked dependency tree. The workflow ignores npm lifecycle scripts and obtains the correct Electron runtime during packaging. Before uploading, it checks ZIP integrity, x64 PE format, essential runtime files, and the ASAR entry point and exact source payload. It verifies the optional installer is a PE file and writes hashes for both artifacts. A second step launches the exact unpacked Windows executable and checks collapse/reopen, action cancellation, and storage across process restarts. This workflow is staged but has not yet run on Windows. It does not test installer install/uninstall or real monitor/compositor behaviour. The current npm audit has no high or critical findings. It still flags a moderate advisory in the build-only glob dependency; keep checkout paths free of literal braces and package reviewed source only. The shipped ASAR has no npm runtime dependencies.
 

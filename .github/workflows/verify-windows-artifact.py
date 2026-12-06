@@ -11,7 +11,7 @@ from zipfile import ZipFile
 ROOT = Path.cwd()
 DIST = Path(os.environ.get("NOTCH_DIST", ROOT / "dist"))
 PACKAGE = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
-STEM = f"Notch-Study-{PACKAGE['version']}-win-x64"
+STEM = f"EnochEvilClone-{PACKAGE['version']}-win-x64"
 ZIP = DIST / f"{STEM}.zip"
 SETUP = DIST / f"{STEM}-setup.exe"
 SUMS = DIST / "SHA256SUMS.txt"

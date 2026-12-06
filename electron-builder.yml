@@ -1,5 +1,5 @@
 appId: study.notch.desktop
-productName: Notch Study
+productName: EnochEvilClone
 asar: true
 npmRebuild: false
 directories:
@@ -15,8 +15,8 @@ files:
   - style.css
   - assets/companion.svg
 win:
-  artifactName: Notch-Study-${version}-win-${arch}.${ext}
+  artifactName: EnochEvilClone-${version}-win-${arch}.${ext}
   signAndEditExecutable: false
 nsis:
-  artifactName: Notch-Study-${version}-win-${arch}-setup.${ext}
+  artifactName: EnochEvilClone-${version}-win-${arch}-setup.${ext}
   perMachine: false

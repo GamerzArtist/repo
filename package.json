@@ -1,5 +1,5 @@
 {
-  "name": "notch-study",
+  "name": "enoch-evil-clone",
   "version": "0.1.0",
   "description": "Independent, local-first notch assistant study.",
   "private": true,
@@ -14,7 +14,7 @@
     "electron": "45.6.1",
     "electron-builder": "26.18.0"
   },
-  "productName": "Notch Study",
+  "productName": "EnochEvilClone",
   "overrides": {
     "tar": "8.1.3",
     "minimatch@>=7.0.0 <11.0.8": "11.0.10"
