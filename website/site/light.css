@@ -9,6 +9,10 @@ body{background:#fff}
 .hero.shell{width:min(calc(100% - 36px),980px);padding:clamp(55px,9vw,112px) 0 clamp(34px,5vw,64px)}
 .hero h1{font-size:clamp(2rem,7vw,5.35rem);letter-spacing:-.075em;font-weight:650;line-height:1.055;margin-bottom:13px}
 .hero p{font-size:clamp(1rem,2.55vw,1.55rem);color:#515154;letter-spacing:-.021em;line-height:1.36}
+/* Keep the skip destination obvious without outlining the whole page. */
+#main:focus-visible{outline:none}
+#main:focus-visible #intro{outline:3px solid #0071e3;outline-offset:5px;border-radius:8px}
+@media(forced-colors:active){#main:focus-visible #intro{outline-color:Highlight}}
 .lab.shell{width:min(calc(100% - 32px),980px);border:0;border-radius:0;background:#fff;overflow:visible}
 .stage,#demo[data-platform=ios] .stage{gap:12px;min-height:200px;padding:0;grid-template-rows:minmax(140px,auto) auto;background:none}
 .island-frame,#demo[data-platform=ios] .island-frame{padding-top:0;min-height:148px}

@@ -26,14 +26,19 @@ with sync_playwright() as p:
   page.clock.install(time=datetime(2026,12,7,15,tzinfo=timezone.utc))
   page.goto(url)
   expect(page.locator("#toggle")).to_have_attribute("aria-expanded","false")
+  assert page.locator("#intro").evaluate("el=>getComputedStyle(el).outlineStyle")=="none"
+  if width==1440:page.screenshot(path=dest/"Enoch-Desktop-Idle.png",full_page=True,animations="disabled")
   page.keyboard.press("Tab")
   expect(page.get_by_role("link",name="Skip to content")).to_be_focused()
   page.keyboard.press("Enter")
   expect(page.locator("#main")).to_be_focused()
+  assert page.locator("#main").evaluate("el=>getComputedStyle(el).outlineStyle")=="none"
+  assert page.locator("#intro").evaluate("el=>getComputedStyle(el).outlineWidth")=="3px"
+  assert page.locator("#intro").evaluate("el=>{const r=el.getBoundingClientRect();return r.left>=8 && r.right+8<=innerWidth}")
+  if width==1440:page.screenshot(path=dest/"Enoch-Desktop-Skip-Focus.png",full_page=True,animations="disabled")
   page.locator("#toggle").evaluate("el=>{el.click();el.click();el.click();el.click()}")
   expect(page.locator("#toggle")).to_have_attribute("aria-expanded","false")
   expect(page.locator("#panel")).to_be_hidden()
-  if width==1440:page.screenshot(path=dest/"Enoch-Desktop-Idle.png",full_page=True,animations="disabled")
   expect(page.get_by_role("link",name="Source",exact=True)).to_be_visible()
   expect(page.locator("#compare")).not_to_have_attribute("open","")
   expect(page.get_by_role("group",name="Platform preview")).not_to_be_visible()
