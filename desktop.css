@@ -40,3 +40,6 @@ html.desktop #surface nav button[aria-pressed=true]{
   html.desktop .brief-grid{gap:10px}
   html.desktop #surface nav button{padding-inline:8px}
 }
+
+html.desktop #brief-list .brief-priority span{color:#f5f5f7;font-weight:620}
+html.desktop #brief-list .brief-priority button:not(#notch-toggle){border-color:#cf9d60}

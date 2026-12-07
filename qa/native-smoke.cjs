@@ -62,7 +62,9 @@ async function main(){
     }
     await page.locator("#notch-toggle").press("Enter");
     await expect(page.locator("#brief-summary")).toContainText("Review private draft");
-    await page.getByRole("button",{name:"Complete Review private draft"}).click();
+    await expect(page.getByRole("button",{name:"Complete Review private draft"})).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(page.locator("#brief-list button").first()).toBeFocused();
     await page.locator("#notch-toggle").click();
     await expect(page.locator("#compact-due")).toBeHidden();
     await page.locator("#notch-toggle").press("Enter");

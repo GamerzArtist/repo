@@ -107,6 +107,7 @@
     }
   }
   function render(){
+    const urgent=state.taskCues!==false ? C.attentionTask(state) : null;
     const openTasks=C.upcoming(state).ordered;
     const hit=state.targets.filter(t=>t.count>=t.goal).length;
     text("task-count",`${openTasks.length} open`);
@@ -119,11 +120,18 @@
     if($("mute-toggle")){$("mute-toggle").setAttribute("aria-pressed",String(state.muted));text("mute-toggle",state.muted?"Unmute":"Mute");}
     if($("focus-toggle")){$("focus-toggle").setAttribute("aria-pressed",String(!!state.focusUntil));text("focus-toggle",state.focusUntil?"Stop focus":"Start focus");}
     if($("name-input") && document.activeElement!==$("name-input"))$("name-input").value=state.name;
-    fill("brief-list",openTasks.slice(0,3),t=>{
+    const briefTasks=urgent ? [urgent,...openTasks.filter(t=>t.id!==urgent.id)] : openTasks;
+    fill("brief-list",briefTasks.slice(0,3),t=>{
       const label=el("span",t.text);
       if(t.due)label.title="Due "+fmt(t.due,{weekday:"short",hour:"numeric",minute:"2-digit"});
       const row=el("li");
-      const b=button("○","Complete "+t.text,()=>{t.done=true;commit();});
+      const b=button("○","Complete "+t.text,()=>{
+        const restore=document.activeElement===b;
+        t.done=true;commit();
+        if(restore) ($("brief-list").querySelector("button")||$("notch-toggle")).focus({preventScroll:true});
+      });
+      b.dataset.taskId=t.id;
+      if(t===urgent)row.classList.add("brief-priority");
       row.append(b,label);return row;
     },"No open tasks.");
     fill("task-list",state.tasks,t=>{
@@ -292,8 +300,13 @@
   on("task-cues-setting","change",e=>{state.taskCues=e.target.checked;commit();});
   on("notch-toggle","click",()=>{
     const opening=$("notch").dataset.open!=="true";
-    if(opening&&$("notch").dataset.live==="task"){view("brief");updateBrief();}
+    const task=opening&&$("notch").dataset.live==="task" ? C.attentionTask(state) : null;
+    if(task){view("brief");render();}
     open(opening);
+    if(task){
+      const action=[...$("brief-list").querySelectorAll("button")].find(b=>b.dataset.taskId===task.id);
+      action?.focus({preventScroll:true});
+    }
   });
   $$("[data-view]").forEach(b=>b.addEventListener("click",()=>view(b.dataset.view)));
   document.addEventListener("keydown",e=>{
