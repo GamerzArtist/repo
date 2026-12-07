@@ -171,7 +171,7 @@
     const n=openTasks.length;
     const first=openTasks[0];
     const brief=first?.due ? (first.due<=now?"Start here. Overdue: ":"Up next: ")+first.text
-      : n ? `I’m ${state.name}. ${n} ${n===1?"thing":"things"} on your list today. Shall we start?` : "You’re all caught up for today.";
+      : n ? `${n} open ${n===1?"task":"tasks"}.` : "You’re all caught up.";
     text("brief-summary",brief);
   }
   function tick(allowEvents=true){

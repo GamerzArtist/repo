@@ -4,3 +4,39 @@ html.desktop #desktop{height:100vh!important;min-height:0!important;overflow:hid
 html.desktop .menu,html.desktop #desktop,html.desktop .credit,html.desktop .desktop-chrome,html.desktop .desktop-copy,html.desktop .backdrop,html.desktop .desktop-hint,html.desktop .desktop-menu,html.desktop .workspace-meta{display:none!important}
 html.desktop #notch{width:min(500px,calc(100% - 24px));box-shadow:none}
 html.desktop #notch[data-open=false]{width:min(204px,calc(100% - 24px))}
+
+/* Desktop-only, so the public site's platform demos retain their own geometry. */
+html.desktop #notch[data-open=true]{border-radius:0 0 28px 28px}
+html.desktop #notch[data-open=true] #notch-toggle{height:34px}
+html.desktop #surface{padding:4px 20px 18px}
+html.desktop #surface [data-panel=brief] .speech-row{gap:14px;align-items:center}
+html.desktop #surface [data-panel=brief] .avatar{width:74px;height:82px}
+html.desktop #surface [data-panel=brief] .bubble{
+  padding:10px 0;min-height:0;display:grid;gap:3px;
+  background:none;border-radius:0
+}
+html.desktop #surface [data-panel=brief] .bubble b{
+  margin:0;font-size:12px;font-weight:570;letter-spacing:0;text-transform:none;color:#a9a9b1
+}
+html.desktop #surface [data-panel=brief] .bubble h1{
+  display:block;font-size:20px;font-weight:610;letter-spacing:-.026em;line-height:1.2;color:#f5f5f7
+}
+html.desktop #surface [data-panel=brief] .bubble h1::after{content:none}
+html.desktop #surface [data-panel=brief] .bubble #brief-summary{font-size:13px;color:#c4c4cc}
+html.desktop .brief-grid{padding:13px 0 4px;border-top:1px solid #232326;margin-top:10px;gap:19px}
+html.desktop #brief-targets progress{height:6px;background:#252529}
+html.desktop #brief-targets progress::-webkit-progress-bar{background:#252529}
+html.desktop #brief-targets progress::-webkit-progress-value{background:#77a7ff}
+html.desktop #surface nav{
+  width:fit-content;max-width:100%;margin:14px auto 0;padding:3px;
+  border-radius:14px;background:#17171a;border:1px solid #242426;flex-wrap:wrap
+}
+html.desktop #surface nav button{min-height:34px;padding:7px 11px;border-radius:10px}
+html.desktop #surface nav button[aria-pressed=true]{
+  background:#303034;box-shadow:inset 0 1px 0 #ffffff10;color:#f5f5f7
+}
+@media(max-width:360px){
+  html.desktop #surface{padding-inline:13px}
+  html.desktop .brief-grid{gap:10px}
+  html.desktop #surface nav button{padding-inline:8px}
+}

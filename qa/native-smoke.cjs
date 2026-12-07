@@ -34,6 +34,7 @@ async function main(){
     if(process.env.ELECTRON_HEADLESS!=="1")assert.equal(expanded.top,true);
     assert.equal(expanded.width,524);
     await expect(page.locator("html")).toHaveClass(/desktop/);
+    if(process.env.BRIEF_SCREEN)await page.screenshot({path:process.env.BRIEF_SCREEN,animations:"disabled"});
     await expect.poll(async()=>page.locator(".menu").evaluate(e=>getComputedStyle(e).display)).toBe("none");
     await page.locator("#notch-toggle").click();
     await expect(page.locator("#surface")).toBeHidden();
