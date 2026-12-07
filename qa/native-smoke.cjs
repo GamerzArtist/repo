@@ -116,8 +116,21 @@ async function main(){
     await page.locator("#notch-toggle").click();
     await expect(page.locator("#compact-reminders")).toBeHidden();
     await expect(page.locator("#compact-time")).toBeVisible();
+    await page.locator("#notch-toggle").press("Enter");
+    await page.locator('[data-view="command"]').click();
+    await page.locator("#command-input").fill("stop focus");
+    await page.locator("#command-input").press("Enter");
+    await page.locator("#command-input").fill("start focus for three seconds");
+    await page.locator("#command-input").press("Enter");
+    await page.locator("#notch-toggle").click();
+    await expect(page.locator("#compact-label")).toHaveText("Focus done",{timeout:6500});
+    await expect(page.locator("#surface")).toBeHidden();
+    await page.locator("#notch-toggle").press("Enter");
+    await expect(page.locator("#notice")).toHaveText("Focus complete");
+    await page.locator("#notch-toggle").click();
+    await expect(page.locator("#compact-label")).toHaveText("Enoch");
     assert.deepEqual(fail,[]);
-    console.log(JSON.stringify({result:"pass",platform:process.platform,electron:await app.evaluate(()=>process.versions.electron),sourceType:packaged?"packaged-executable":process.env.NOTCH_APP_PATH?"app-archive":"source",expanded,collapsed:{width:228,height:44},checked:["actual Electron launch",...(process.env.ELECTRON_HEADLESS==="1"?[]:["always on top"]),"preview chrome hidden","exclusive visible nav selection","native collapse and reopen","declined action","due reminder reopens native notch","snooze survives relaunch","focus and reminder visible together in compact mode","compact mode does not reopen on reminder","profile persistence after process relaunch","private deadline cue routes to brief and clears on completion"]},null,2));
+    console.log(JSON.stringify({result:"pass",platform:process.platform,electron:await app.evaluate(()=>process.versions.electron),sourceType:packaged?"packaged-executable":process.env.NOTCH_APP_PATH?"app-archive":"source",expanded,collapsed:{width:228,height:44},checked:["actual Electron launch",...(process.env.ELECTRON_HEADLESS==="1"?[]:["always on top"]),"preview chrome hidden","exclusive visible nav selection","native collapse and reopen","declined action","due reminder reopens native notch","snooze survives relaunch","focus and reminder visible together in compact mode","compact mode does not reopen on reminder","profile persistence after process relaunch","private deadline cue routes to brief and clears on completion","focus completion honors compact mode and clears after opening"]},null,2));
   } catch(e) {
     if(diagnostics.length)console.error(diagnostics.join("").slice(-6000));
     throw e;

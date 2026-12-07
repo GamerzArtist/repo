@@ -18,14 +18,19 @@
     ["sprout","Sprout","🌱"],["orbit","Orbit","✦"],["amber","Amber","◆"],
     ["ember","Ember","◈"],["moth","Moth","✿"],["pebble","Pebble","●"]
   ];
-  let active="brief", microphone=null, pending=null, micPending=false, micGeneration=0;
+  let active="brief", microphone=null, pending=null, micPending=false, micGeneration=0, focusDone=false;
   const fmt=(time,options={hour:"numeric",minute:"2-digit"})=>new Intl.DateTimeFormat(undefined,options).format(time);
   function open(value){
     $("notch").dataset.open=String(value);
     $("notch-toggle").setAttribute("aria-expanded",String(value));
     window.notchDesktop?.resize(value);
     renderCompact();
-    if(!value) $("notch-toggle").focus({preventScroll:true});
+    if(!value){
+      if($("notice").textContent==="Focus complete"){
+        text("notice","");$("notice").hidden=true;
+      }
+      $("notch-toggle").focus({preventScroll:true});
+    }
   }
   function view(key){
     active=key;
@@ -69,25 +74,25 @@
     const formatted=active?`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`:"";
     const task=state.taskCues!==false ? C.attentionTask(state,now) : null;
     const taskCue=task ? (task.due<=now?"Overdue":"Due soon") : "";
-    const label=active?"Focus":count?"Reminder":taskCue||state.name;
+    const label=active?"Focus":focusDone?"Focus done":count?"Reminder":taskCue||state.name;
     const shown=$("notch").dataset.open!=="true";
-    $("notch").dataset.live=active?"focus":count?"reminder":task?"task":"idle";
+    $("notch").dataset.live=active?"focus":focusDone?"focus-done":count?"reminder":task?"task":"idle";
     text("compact-label",label);
     const time=$("compact-time"),badge=$("compact-reminders");
     if(time.textContent!==formatted)time.textContent=formatted;
     const dueTime=$("compact-due"), dueText=task?fmt(task.due):"";
     if(dueTime.textContent!==dueText)dueTime.textContent=dueText;
-    dueTime.hidden=!task||active||!!count;
+    dueTime.hidden=!task||active||focusDone||!!count;
     time.hidden=!active;
     badge.hidden=!count;
     if(badge.textContent!==String(count))badge.textContent=String(count);
     // Keep the accessible name stable while seconds tick; time is separately readable.
-    const cue=[active?"focus timer":"",count?`${count} unread ${count===1?"reminder":"reminders"}`:"",!active&&!count?taskCue.toLowerCase():""].filter(Boolean).join(", ");
+    const cue=[active?"focus timer":focusDone?"focus complete":"",count?`${count} unread ${count===1?"reminder":"reminders"}`:"",!active&&!focusDone&&!count?taskCue.toLowerCase():""].filter(Boolean).join(", ");
     const name=shown?`Open notch${cue?": "+cue:""}`:"Close notch";
     const toggle=$("notch-toggle");
     if(toggle.getAttribute("aria-label")!==name)toggle.setAttribute("aria-label",name);
     if(shown&&active){if(toggle.getAttribute("aria-describedby")!=="compact-time")toggle.setAttribute("aria-describedby","compact-time");}
-    else if(shown&&task&&!count)toggle.setAttribute("aria-describedby","compact-due");
+    else if(shown&&task&&!focusDone&&!count)toggle.setAttribute("aria-describedby","compact-due");
     else toggle.removeAttribute("aria-describedby");
   }
   function renderReminder(){
@@ -194,9 +199,10 @@
     } else text("focus-state","Start 25 min");
     if(allowEvents){
       const prior=state.day, focusCompleted=!!state.focusUntil&&state.focusUntil<=now; C.rollover(state,now);const due=C.takeDue(state,now);
+      if(focusCompleted&&$("notch").dataset.open!=="true"&&state.compactReminders===true)focusDone=true;
       if(due.length || prior!==state.day) commit();
       if(due.length) {
-        if($("notch").dataset.open!=="true"&&(state.compactReminders!==true||focusCompleted)){open(true);view("brief");}
+        if($("notch").dataset.open!=="true"&&state.compactReminders!==true){open(true);view("brief");}
         if(focusCompleted){text("notice","Focus complete");$("notice")?.removeAttribute("hidden");}
         say(due.join(". "));
       }
@@ -301,6 +307,10 @@
   on("notch-toggle","click",()=>{
     const opening=$("notch").dataset.open!=="true";
     const task=opening&&$("notch").dataset.live==="task" ? C.attentionTask(state) : null;
+    if(opening&&focusDone){
+      focusDone=false;
+      view("brief");
+    }
     if(task){view("brief");render();}
     open(opening);
     if(task){

@@ -76,3 +76,5 @@
 
 #notch[data-live=task] .sleeping i{background:#ffc178}
 #compact-due{color:#ffdbab;white-space:nowrap}
+
+#notch[data-live=focus-done] .sleeping i{background:#ff7065}
