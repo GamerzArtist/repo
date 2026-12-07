@@ -135,6 +135,7 @@
         t.done=true;commit();
         if(restore) ($("brief-list").querySelector("button")||$("notch-toggle")).focus({preventScroll:true});
       });
+      b.id="_brief_task_"+t.id;
       b.dataset.taskId=t.id;
       if(t===urgent)row.classList.add("brief-priority");
       row.append(b,label);return row;
@@ -146,7 +147,8 @@
       label.append(box,el("span",t.text));
       row.append(label);
       if(t.due){const due=el("time",fmt(t.due,{weekday:"short",hour:"numeric",minute:"2-digit"}));due.dateTime=new Date(t.due).toISOString();row.append(due);}
-      row.append(button("×","Remove "+t.text,()=>{state.tasks=state.tasks.filter(x=>x.id!==t.id);commit();$("task-input")?.focus();}));
+      const remove=button("×","Remove "+t.text,()=>{state.tasks=state.tasks.filter(x=>x.id!==t.id);commit();$("task-input")?.focus();});
+      remove.id="_remove_task_"+t.id;row.append(remove);
       return row;
     },"No tasks yet.");
     fill("target-list",state.targets,t=>{
@@ -159,7 +161,9 @@
     },"No targets yet.");
     fill("reminder-list",state.reminders,t=>{
       const row=el("li",undefined,t.fired?"done":"");
-      row.append(el("span",t.text),el("time",t.fired?"Done":fmt(t.at)),button("×","Remove "+t.text,()=>{state.reminders=state.reminders.filter(x=>x.id!==t.id);commit();}));
+      const remove=button("×","Remove "+t.text,()=>{state.reminders=state.reminders.filter(x=>x.id!==t.id);commit();});
+      remove.id="_remove_reminder_"+t.id;
+      row.append(el("span",t.text),el("time",t.fired?"Done":fmt(t.at)),remove);
       return row;
     },"No reminders.");
     const avatar=$("character-list");
@@ -200,7 +204,12 @@
     if(allowEvents){
       const prior=state.day, focusCompleted=!!state.focusUntil&&state.focusUntil<=now; C.rollover(state,now);const due=C.takeDue(state,now);
       if(focusCompleted&&$("notch").dataset.open!=="true"&&state.compactReminders===true)focusDone=true;
-      if(due.length || prior!==state.day) commit();
+      if(due.length || prior!==state.day) {
+        // Auto-refresh must not drop a keyboard user back to the document body.
+        const focused=document.activeElement;
+        commit();
+        if(focused?.id&&!focused.isConnected) $(focused.id)?.focus({preventScroll:true});
+      }
       if(due.length) {
         if($("notch").dataset.open!=="true"&&state.compactReminders!==true){open(true);view("brief");}
         if(focusCompleted){text("notice","Focus complete");$("notice")?.removeAttribute("hidden");}
