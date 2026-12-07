@@ -63,6 +63,12 @@
     const unfinished=s.targets.filter(t=>t.count<t.goal);
     return {ordered,reminders,unfinished,overdue:ordered.filter(t=>Number.isFinite(t.due)&&t.due<now)};
   }
+  function attentionTask(s, now=Date.now()) {
+    return s.tasks.reduce((best,t)=>{
+      if(t.done || t.sample || !Number.isFinite(t.due) || t.due-now>30*60*1000)return best;
+      return !best || t.due<best.due ? t : best;
+    },null);
+  }
   function completeMatch(s, label) {
     const key=normalize(label).toLowerCase();
     if(!key)return [];
@@ -115,6 +121,6 @@
     if(action==="snooze"){r.fired=false;r.at=now+5*60*1000;}
     return true;
   }
-  const core={STORAGE_KEY,id,dateKey,normalize,initial,rollover,read,target,increment,timeToday,parse,takeDue,taskWithDue,upcoming,completeMatch,unreadReminders,resolveReminder};
+  const core={STORAGE_KEY,id,dateKey,normalize,initial,rollover,read,target,increment,timeToday,parse,takeDue,taskWithDue,upcoming,attentionTask,completeMatch,unreadReminders,resolveReminder};
   if(typeof module==="object"&&module.exports) module.exports=core; else global.NotchCore=core;
 })(globalThis);

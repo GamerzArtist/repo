@@ -67,21 +67,27 @@
     const seconds=state.focusUntil?Math.max(0,Math.ceil((state.focusUntil-now)/1000)):null;
     const active=seconds!==null;
     const formatted=active?`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`:"";
-    const label=active?"Focus":count?"Reminder":state.name;
+    const task=state.taskCues!==false ? C.attentionTask(state,now) : null;
+    const taskCue=task ? (task.due<=now?"Overdue":"Due soon") : "";
+    const label=active?"Focus":count?"Reminder":taskCue||state.name;
     const shown=$("notch").dataset.open!=="true";
-    $("notch").dataset.live=active?"focus":count?"reminder":"idle";
+    $("notch").dataset.live=active?"focus":count?"reminder":task?"task":"idle";
     text("compact-label",label);
     const time=$("compact-time"),badge=$("compact-reminders");
     if(time.textContent!==formatted)time.textContent=formatted;
+    const dueTime=$("compact-due"), dueText=task?fmt(task.due):"";
+    if(dueTime.textContent!==dueText)dueTime.textContent=dueText;
+    dueTime.hidden=!task||active||!!count;
     time.hidden=!active;
     badge.hidden=!count;
     if(badge.textContent!==String(count))badge.textContent=String(count);
     // Keep the accessible name stable while seconds tick; time is separately readable.
-    const cue=[active?"focus timer":"",count?`${count} unread ${count===1?"reminder":"reminders"}`:""].filter(Boolean).join(", ");
+    const cue=[active?"focus timer":"",count?`${count} unread ${count===1?"reminder":"reminders"}`:"",!active&&!count?taskCue.toLowerCase():""].filter(Boolean).join(", ");
     const name=shown?`Open notch${cue?": "+cue:""}`:"Close notch";
     const toggle=$("notch-toggle");
     if(toggle.getAttribute("aria-label")!==name)toggle.setAttribute("aria-label",name);
     if(shown&&active){if(toggle.getAttribute("aria-describedby")!=="compact-time")toggle.setAttribute("aria-describedby","compact-time");}
+    else if(shown&&task&&!count)toggle.setAttribute("aria-describedby","compact-due");
     else toggle.removeAttribute("aria-describedby");
   }
   function renderReminder(){
@@ -107,6 +113,7 @@
     text("target-count",`${hit}/${state.targets.length} hit`);
     text("assistant-name",state.name);
     $("compact-setting").checked=state.compactReminders===true;
+    $("task-cues-setting").checked=state.taskCues!==false;
     if($("volume"))$("volume").value=state.volume;
     text("volume-label",`${state.volume}%`);
     if($("mute-toggle")){$("mute-toggle").setAttribute("aria-pressed",String(state.muted));text("mute-toggle",state.muted?"Unmute":"Mute");}
@@ -155,18 +162,22 @@
       const bar=el("progress");bar.max=t.goal;bar.value=t.count;bar.setAttribute("aria-label",t.label+" progress");
       detail.append(el("span",t.label),el("strong",t.count+"/"+t.goal),bar);row.append(detail);return row;
     },"No targets yet.");
-    const n=state.tasks.filter(t=>!t.done).length;
-    const first=openTasks[0];
-    const brief=first?.due ? (first.due<Date.now()?"Start here. Overdue: ":"Up next: ")+first.text
-      : n ? `I’m ${state.name}. ${n} ${n===1?"thing":"things"} on your list today. Shall we start?` : "You’re all caught up for today.";
-    text("brief-summary",brief);
     if($("clear-samples"))$("clear-samples").hidden=!state.tasks.some(t=>t.sample===true);
     renderReminder();
     tick(false);
   }
+  function updateBrief(now=Date.now()){
+    const openTasks=C.upcoming(state,now).ordered;
+    const n=openTasks.length;
+    const first=openTasks[0];
+    const brief=first?.due ? (first.due<=now?"Start here. Overdue: ":"Up next: ")+first.text
+      : n ? `I’m ${state.name}. ${n} ${n===1?"thing":"things"} on your list today. Shall we start?` : "You’re all caught up for today.";
+    text("brief-summary",brief);
+  }
   function tick(allowEvents=true){
     const now=Date.now(), d=new Date(now), h=d.getHours();
     renderCompact(now);
+    if($("notch").dataset.open==="true"&&active==="brief")updateBrief(now);
     text("clock",fmt(d));text("date",fmt(d,{weekday:"long",month:"short",day:"numeric"}));
     text("greeting", h<12?"Good morning.":h<17?"Good afternoon.":"Good evening.");
     if(state.focusUntil){
@@ -278,7 +289,12 @@
   on("reminder-snooze","click",()=>handleReminder("snooze"));
   on("reminder-dismiss","click",()=>handleReminder("dismiss"));
   on("compact-setting","change",e=>{state.compactReminders=e.target.checked;save();});
-  on("notch-toggle","click",()=>open($("notch").dataset.open!=="true"));
+  on("task-cues-setting","change",e=>{state.taskCues=e.target.checked;commit();});
+  on("notch-toggle","click",()=>{
+    const opening=$("notch").dataset.open!=="true";
+    if(opening&&$("notch").dataset.live==="task"){view("brief");updateBrief();}
+    open(opening);
+  });
   $$("[data-view]").forEach(b=>b.addEventListener("click",()=>view(b.dataset.view)));
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&!$("consent").open&&$("notch").dataset.open==="true")open(false);

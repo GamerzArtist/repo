@@ -33,3 +33,15 @@ test("unread reminders survive a restart; snooze and dismiss apply to one at a t
   a.deepEqual(C.unreadReminders(restored).map(x=>x.id),["a"]);
   a.deepEqual(C.takeDue(restored,now+302000),[]);
 });
+test("task attention is local, privacy-safe in compact UI, and only ranks real open near-term tasks",()=>{
+  const t=(text,offset,extra={})=>({text,due:now+offset,...extra});
+  const s={tasks:[{text:"Undated"},t("Far",1800001),t("Sample",0,{sample:true}),t("Done",-3,{done:true})]};
+  a.equal(C.attentionTask(s,now),null);
+  const next=t("Next",1800000), late=t("Late",-8000);
+  s.tasks.push(next);
+  a.equal(C.attentionTask(s,now),next);
+  s.tasks.push(late);
+  a.equal(C.attentionTask(s,now),late);
+  late.done=true;
+  a.equal(C.attentionTask(s,now),next);
+});

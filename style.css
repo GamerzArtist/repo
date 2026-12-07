@@ -73,3 +73,6 @@
 #notch[data-live=reminder] .sleeping i{background:#64d2ff}
 .compact-setting{display:flex;align-items:center;min-height:39px;color:#f5f5f7}
 .compact-setting+p{margin:0 0 16px}
+
+#notch[data-live=task] .sleeping i{background:#ffc178}
+#compact-due{color:#ffdbab;white-space:nowrap}

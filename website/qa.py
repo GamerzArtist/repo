@@ -133,13 +133,31 @@ with sync_playwright() as p:
    assert page.locator("#island").evaluate("el=>getComputedStyle(el).transitionDuration")== "0s"
    assert page.locator(".scene-progress i").evaluate("el=>getComputedStyle(el).transitionDuration")== "0s"
   # Much larger text must not conceal controls or create horizontal scrolling.
-  page.add_style_tag(content="html{font-size:200%!important}")
+  large_text=page.add_style_tag(content="html{font-size:200%!important}")
   assert page.evaluate("document.documentElement.scrollWidth===innerWidth"), f"large text x{width}"
   page.emulate_media(forced_colors="active")
   expect(page.locator("#demo-title")).to_have_text("Live demo")
   expect(page.locator("#primary")).to_be_visible()
   assert not errors,errors
   data.append([width,"pass",{"reduced-motion":reduce,"expanded":geometry,"alignment":align}])
+  page.emulate_media(forced_colors="none")
+  large_text.evaluate("el=>el.remove()")
+  page.get_by_role("button",name="Try a day").press("Enter")
+  expect(page.get_by_role("heading",name="One thing to start")).to_be_visible()
+  page.get_by_role("button",name="Jump to 10:30").press("Enter")
+  expect(page.locator("#panel")).to_be_hidden()
+  expect(page.locator("#toggle")).to_have_accessible_name("Expand demo: Due soon")
+  expect(page.locator("#readout")).to_have_text("11:00")
+  expect(page.locator("#toggle")).to_be_focused()
+  if width in [390,1440]:
+   page.screenshot(path=dest/f"Enoch-Day-Due-{width}.png",full_page=True,animations="disabled")
+  page.locator("#toggle").press("Enter")
+  expect(page.get_by_role("heading",name="Review the launch draft")).to_be_visible()
+  page.get_by_role("button",name="Mark done").press("Enter")
+  expect(page.get_by_role("heading",name="You’re clear")).to_be_visible()
+  page.get_by_role("button",name="End demo").press("Enter")
+  expect(page.locator("#panel")).to_be_hidden()
+  assert not errors,errors
   page.close()
  page=browser.new_page(java_script_enabled=False,viewport={"width":390,"height":844})
  page.goto(url)

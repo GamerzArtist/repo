@@ -46,6 +46,25 @@ async function main(){
     await page.locator("#task-input").fill("Persist this native task");
     await page.locator("#task-input").press("Enter");
     await expect(page.getByText("Persist this native task",{exact:true})).toBeVisible();
+    const deadline=await page.evaluate(()=>{const d=new Date(Date.now()+20*60000);return [d.getHours(),d.getMinutes()].map(x=>String(x).padStart(2,"0")).join(":");});
+    const tomorrow=(await page.evaluate(()=>new Date(Date.now()+20*60000).getDate()!==new Date().getDate()))?"tomorrow":"today";
+    await page.locator("#task-input").fill("Review private draft "+tomorrow+" at "+deadline);
+    await page.locator("#task-input").press("Enter");
+    await page.locator("#notch-toggle").click();
+    await expect(page.locator("#notch-toggle")).toHaveAccessibleName("Open notch: due soon");
+    await expect(page.locator("#compact-due")).toBeVisible();
+    await expect(page.locator("#notch-toggle")).not.toContainText("Review private draft");
+    await expect(page.locator("#surface")).toBeHidden();
+    if(process.env.DUE_SCREEN){
+      await expect.poll(async()=>(await bounds()).height).toBe(44);
+      await page.screenshot({path:process.env.DUE_SCREEN,animations:"disabled"});
+    }
+    await page.locator("#notch-toggle").press("Enter");
+    await expect(page.locator("#brief-summary")).toContainText("Review private draft");
+    await page.getByRole("button",{name:"Complete Review private draft"}).click();
+    await page.locator("#notch-toggle").click();
+    await expect(page.locator("#compact-due")).toBeHidden();
+    await page.locator("#notch-toggle").press("Enter");
     await page.locator('[data-view="command"]').click();
     await expect(page.locator('nav [aria-pressed="true"]')).toHaveCount(1);
     await expect(page.locator('[data-view="brief"]')).toHaveAttribute("aria-pressed","false");
@@ -95,7 +114,7 @@ async function main(){
     await expect(page.locator("#compact-reminders")).toBeHidden();
     await expect(page.locator("#compact-time")).toBeVisible();
     assert.deepEqual(fail,[]);
-    console.log(JSON.stringify({result:"pass",platform:process.platform,electron:await app.evaluate(()=>process.versions.electron),sourceType:packaged?"packaged-executable":process.env.NOTCH_APP_PATH?"app-archive":"source",expanded,collapsed:{width:228,height:44},checked:["actual Electron launch",...(process.env.ELECTRON_HEADLESS==="1"?[]:["always on top"]),"preview chrome hidden","exclusive visible nav selection","native collapse and reopen","declined action","due reminder reopens native notch","snooze survives relaunch","focus and reminder visible together in compact mode","compact mode does not reopen on reminder","profile persistence after process relaunch"]},null,2));
+    console.log(JSON.stringify({result:"pass",platform:process.platform,electron:await app.evaluate(()=>process.versions.electron),sourceType:packaged?"packaged-executable":process.env.NOTCH_APP_PATH?"app-archive":"source",expanded,collapsed:{width:228,height:44},checked:["actual Electron launch",...(process.env.ELECTRON_HEADLESS==="1"?[]:["always on top"]),"preview chrome hidden","exclusive visible nav selection","native collapse and reopen","declined action","due reminder reopens native notch","snooze survives relaunch","focus and reminder visible together in compact mode","compact mode does not reopen on reminder","profile persistence after process relaunch","private deadline cue routes to brief and clears on completion"]},null,2));
   } catch(e) {
     if(diagnostics.length)console.error(diagnostics.join("").slice(-6000));
     throw e;

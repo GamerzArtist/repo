@@ -4,7 +4,12 @@ const island=$("island"), toggle=$("toggle"), panel=$("panel"), primary=$("prima
 const alternate=$("alternate"),scene=$("demo").querySelector(".stage");
 const DURATION=25000,SNOOZE=5000;
 let timer="idle", remaining=DURATION, expires=0, notice="none", snoozeAt=0, open=false, selected="timer";
-let statusRevision=0;
+let statusRevision=0, dayStep=0;
+const dayScenes=[
+  {time:"09:00",title:"One thing to start",copy:"Your first task: review the launch draft by 11:00.",action:"Jump to 10:30"},
+  {time:"11:00",title:"Review the launch draft",copy:"Due at 11:00. The compact notch only shows the time, not the task name.",action:"Mark done"},
+  {time:"",title:"You’re clear",copy:"Task complete. The notch goes quiet until there’s something else to act on.",action:"End demo"}
+];
 function announce(message){
   const revision=++statusRevision;
   $("status").textContent="";
@@ -16,12 +21,29 @@ const other=()=>selected==="timer"?"reminder":"timer";
 const hasSecond=()=>notice==="ready"&&timer!=="idle";
 function renderClock(){
   const visible=timer!=="idle"&&timer!=="done";
-  updateText("readout",selected==="timer"&&visible?fmt(remaining):"");
+  updateText("readout",selected==="day"?dayScenes[dayStep].time:selected==="timer"&&visible?fmt(remaining):"");
   updateText("alternate-time",other()==="timer"&&visible?fmt(remaining):"");
   scene.dataset.timer=timer;
   scene.style.setProperty("--progress",String(timer==="idle"?0:1-remaining/DURATION));
 }
 function render(){
+  if(selected==="day"){
+    const step=dayScenes[dayStep];
+    const label=["Morning brief","Due soon","All clear"][dayStep];
+    island.dataset.state="day";
+    $("readout").removeAttribute("role");
+    updateText("summary-text",label);
+    toggle.setAttribute("aria-label",`${open?"Collapse":"Expand"} demo: ${label}`);
+    updateText("panel-kicker","Sample day");
+    updateText("panel-title",step.title);
+    updateText("panel-copy",step.copy);
+    primary.textContent=step.action;
+    secondary.hidden=true;
+    alternate.hidden=true;
+    renderClock();
+    return;
+  }
+  $("readout").setAttribute("role","timer");
   const reminder=selected==="reminder"&&notice==="ready";
   const label=reminder?"Reminder":timer==="running"?"Focus timer":timer==="paused"?"Timer paused":timer==="done"?"Timer complete":"Ready";
   island.dataset.state=reminder?"reminder":timer;
@@ -66,8 +88,23 @@ function reminderAction(snooze){
 toggle.addEventListener("click",()=>show(!open));
 alternate.addEventListener("click",()=>select(other(),true));
 $("reminder").addEventListener("click",()=>{notice="ready";snoozeAt=0;select("reminder",true);announce("Sample reminder: Review the draft.");});
+$("day").addEventListener("click",()=>{
+  dayStep=0;select("day",true);announce("Sample day, nine A.M. One task to start.");
+});
 $("timer").addEventListener("click",()=>{selected="timer";if(timer==="idle"||timer==="done")start();select("timer",true);});
 primary.addEventListener("click",()=>{
+  if(selected==="day"){
+    if(dayStep===2){
+      selected=notice==="ready"?"reminder":"timer";
+      show(false);announce("Sample day ended.");
+    } else {
+      dayStep++;
+      if(dayStep===1){show(false);}
+      else render();
+      announce(dayStep===1?"Sample clock: 10:30. A task is due soon.":"Sample task completed.");
+    }
+    return;
+  }
   if(selected==="reminder"){reminderAction(true);return;}
   if(timer==="running"){remaining=Math.max(0,expires-Date.now());timer="paused";render();announce(`Focus timer paused. ${Math.ceil(remaining/1000)} seconds left.`);}
   else start();
