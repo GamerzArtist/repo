@@ -101,9 +101,20 @@
   function takeDue(s, now=Date.now()){
     const due=[];
     if (s.focusUntil&&s.focusUntil<=now) {s.focusUntil=null;due.push("Focus complete");}
-    for(const r of s.reminders){if(!r.fired && r.at<=now){r.fired=true;due.push(r.text);}}
+    for(const r of s.reminders){if(!r.fired && r.at<=now){r.fired=true;r.seen=false;due.push(r.text);}}
     return due;
   }
-  const core={STORAGE_KEY,id,dateKey,normalize,initial,rollover,read,target,increment,timeToday,parse,takeDue,taskWithDue,upcoming,completeMatch};
+  // Older completed reminders don't become new notifications after an upgrade.
+  function unreadReminders(s){
+    return s.reminders.filter(r=>r.fired&&r.seen===false).sort((a,b)=>a.at-b.at);
+  }
+  function resolveReminder(s, id, action, now=Date.now()){
+    const r=unreadReminders(s).find(reminder=>reminder.id===id);
+    if(!r || (action!=="dismiss" && action!=="snooze"))return false;
+    r.seen=true;
+    if(action==="snooze"){r.fired=false;r.at=now+5*60*1000;}
+    return true;
+  }
+  const core={STORAGE_KEY,id,dateKey,normalize,initial,rollover,read,target,increment,timeToday,parse,takeDue,taskWithDue,upcoming,completeMatch,unreadReminders,resolveReminder};
   if(typeof module==="object"&&module.exports) module.exports=core; else global.NotchCore=core;
 })(globalThis);

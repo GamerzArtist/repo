@@ -16,11 +16,11 @@ Try these typed requests in **Ask**:
 | `What should I work on next?` | Finds the earliest overdue or dated task, then undated work. Brief shows the same next dated task. |
 | `Complete slides` | Completes a unique match; asks which one when several match. |
 | `How am I doing?` | Shows how many actions remain for each unmet daily target. |
-| `Remind me in ten seconds to stretch` | Announces once without taking focus from an active edit. If the notch is closed, it opens. |
+| `Remind me in ten seconds to stretch` | Shows a local alert with **Snooze 5 min** and **Dismiss**. If the notch is closed, it opens. |
 | `Start focus for 10 minutes` | Starts the Controls countdown. Say `stop focus` to cancel. |
 | `Open Spotify` | Opens the official player only after on-screen approval. |
 
-The sample tasks are removable in Settings without touching your own tasks. Tasks, goal counts, settings, reminders and the focus deadline stay in local storage. Daily counts reset at local midnight. An expired reminder is picked up once when the app is next open; it does not notify while the process is quit.
+The sample tasks are removable in Settings without touching your own tasks. Tasks, goal counts, settings, reminders and the focus deadline stay in local storage. Daily counts reset at local midnight. An expired reminder is picked up once when the app is next open; it does not notify while the process is quit. Unread alerts stay queued across restarts; dismissing one clears only that alert. The compact notch shows an active focus countdown and unread reminder count together. Enable **Keep reminders compact** in Settings to badge incoming reminders without reopening the notch. Focus completion can still reopen it.
 
 ### What is and isn’t verified
 
@@ -36,3 +36,7 @@ The sample tasks are removable in Settings without touching your own tasks. Task
 ## License
 
 The original source and artwork in this repo are available under the [MIT License](LICENSE). No payment, subscription or account is required to build or use the local features. Electron and other third-party dependencies retain their own licenses.
+
+## Website preview
+
+Open [website/site/index.html](website/site/index.html) locally after cloning. It is the separate light, interactive web preview. It is not part of the Windows package or a deployed website. See [website/README.md](website/README.md) for the design notes and tests.

@@ -18,3 +18,18 @@ test("due dates are local, ordered, and overdue takes priority over list order",
 test("impossible dates and times remain literal task text",()=>{a.equal(C.taskWithDue("Call home due 2026-02-30",now).due,null);a.equal(C.taskWithDue("Call home today at 28:30",now).due,null);});
 test("task completion gives exact matches priority and preserves ambiguity",()=>{const s=C.initial(now);s.tasks=[{text:"Write slides"},{text:"Review slides"},{text:"slides",done:true}];a.equal(C.completeMatch(s,"slides").length,2);a.equal(C.completeMatch(s,"review slides")[0].text,"Review slides");});
 test("typed questions resolve to local task, reminder and progress intents",()=>{a.equal(C.parse("What should I work on next?").type,"next");a.equal(C.parse("What's my next reminder?").type,"next-reminder");a.equal(C.parse("How am I doing?").type,"progress");});
+test("unread reminders survive a restart; snooze and dismiss apply to one at a time",()=>{
+  const s=C.initial(now);
+  s.reminders.push({id:"legacy",at:now-100,text:"Legacy",fired:true},{id:"b",at:now+1100,text:"Second"},{id:"a",at:now+1000,text:"First"});
+  C.takeDue(s,now+1200);
+  const restored=C.read({getItem:()=>JSON.stringify(s)},now+1300);
+  a.deepEqual(C.unreadReminders(restored).map(x=>x.id),["a","b"]);
+  a.equal(C.resolveReminder(restored,"a","invalid",now+1300),false);
+  a.equal(C.resolveReminder(restored,"a","snooze",now+1300),true);
+  a.deepEqual(C.unreadReminders(restored).map(x=>x.id),["b"]);
+  a.equal(C.resolveReminder(restored,"b","dismiss"),true);
+  a.deepEqual(C.takeDue(restored,now+301299),[]);
+  a.deepEqual(C.takeDue(restored,now+301300),["First"]);
+  a.deepEqual(C.unreadReminders(restored).map(x=>x.id),["a"]);
+  a.deepEqual(C.takeDue(restored,now+302000),[]);
+});

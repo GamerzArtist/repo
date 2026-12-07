@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>EnochEvilClone public website standard</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="standards.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#enochevilclone-public-website-standard"
+id="toc-enochevilclone-public-website-standard">EnochEvilClone public
+website standard</a>
+<ul>
+<li><a href="#the-product-rule" id="toc-the-product-rule">1. The product
+rule</a></li>
+<li><a href="#source-study-and-design-decisions"
+id="toc-source-study-and-design-decisions">2. Source study and design
+decisions</a></li>
+<li><a href="#visual-system-and-component-rules"
+id="toc-visual-system-and-component-rules">3. Visual system and
+component rules</a></li>
+<li><a href="#ux-and-interaction-contract"
+id="toc-ux-and-interaction-contract">4. UX and interaction
+contract</a></li>
+<li><a href="#motion-specification" id="toc-motion-specification">5.
+Motion specification</a></li>
+<li><a href="#ax-web-accessibility-release-gate"
+id="toc-ax-web-accessibility-release-gate">6. AX / web accessibility
+release gate</a></li>
+<li><a href="#run-the-checks" id="toc-run-the-checks">7. Run the
+checks</a></li>
+<li><a href="#library-implementation" id="toc-library-implementation">8.
+Library implementation</a></li>
+<li><a href="#refract-motion-pass" id="toc-refract-motion-pass">9.
+Refract motion pass</a></li>
+<li><a href="#launch-page-direction" id="toc-launch-page-direction">10.
+Launch-page direction</a></li>
+<li><a href="#light-direction-current"
+id="toc-light-direction-current">11. Light direction (current)</a></li>
+<li><a href="#concurrent-activities-current"
+id="toc-concurrent-activities-current">12. Concurrent activities
+(current)</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="enochevilclone-public-website-standard">EnochEvilClone public
+website standard</h1>
+<p><strong>Version 0.8 • live state direction • Design and
+implementation proposal • 7 December 2026</strong></p>
+<p>Open <code>site/index.html</code> for the working preview. No build
+step, packages, service account, or network request is needed for the
+demo. External links leave the page only when clicked. This folder does
+not change the Electron app or publish the website.</p>
+<h2 id="the-product-rule">1. The product rule</h2>
+<p><strong>The island is an activity surface. The bar is navigation. The
+page is documentation.</strong> On arrival, a visitor should know what
+the app does, be able to try one action, and find the source without
+looking inside the demo. Expanding the island adds context and a next
+action; it never reveals navigation the visitor needs to use the
+website.</p>
+<p><strong>Keep:</strong> the original companion illustration and dark
+notch silhouette. <strong>Change:</strong> a separate, in-flow
+demonstration surface with its own narrower and wider states.
+<strong>Prove:</strong> start a real demo timer, collapse/reopen without
+resetting it, then try a reminder and snooze or dismiss it. Keep the
+rest of the page stable where space permits.</p>
+<h2 id="source-study-and-design-decisions">2. Source study and design
+decisions</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reference</th>
+<th>What to learn</th>
+<th>What to build here</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a
+href="https://developer.apple.com/design/human-interface-guidelines/live-activities">Apple
+Live Activities</a> and <a
+href="https://support.apple.com/en-ie/guide/iphone/iph28f50d10d/ios">iPhone
+user guide</a></td>
+<td>A compact state conveys what is happening; expansion adds detail and
+actions. The Voice Memo example pairs a clear indicator with an
+elapsed-time readout. Apple also defines minimal presentation for
+constrained or competing activities.</td>
+<td>One indicator and one useful value. Use a visible disclosure button,
+not a required long press. Under space pressure, wrap useful text rather
+than hiding its meaning. No decorative “live” indicators in idle.</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://www.apple.com/newsroom/2026/10/apple-unveils-groundbreaking-macbook-pro-with-proled-xdr-display/">Apple
+Mac Dynamic Island</a> and <a
+href="https://developer.apple.com/design/human-interface-guidelines/the-menu-bar">macOS
+menu bar HIG</a></td>
+<td>In Apple’s MacBook Pro AirDrop image, the top-centre island shows
+one file, a sender and two actions; the menu-bar items remain visible
+beside it. Those are different jobs.</td>
+<td>Top bar stays a horizontal navigation landmark with recognizable
+links, and the island sits in the demo artboard. No fake traffic lights,
+OS clock, Spotlight, global overlay, or claim that the website runs at
+the OS layer.</td>
+</tr>
+<tr class="odd">
+<td><a
+href="https://developer.apple.com/design/human-interface-guidelines/toolbars">Apple
+toolbars</a>, <a
+href="https://developer.apple.com/design/human-interface-guidelines/tab-bars">tab
+bars</a>, <a
+href="https://developer.apple.com/documentation/TechnologyOverviews/adopting-liquid-glass">Liquid
+Glass</a></td>
+<td>Destinations should stay predictable; tools act on the current
+surface; material supports hierarchy.</td>
+<td>Demo/About/Source stay in the header; Start timer, Pause, Snooze and
+Dismiss stay near the demo. Use an opaque island; atmosphere belongs
+behind it, not behind every label. No native tab-widget ARIA for regular
+site links.</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://linear.app/now/behind-the-latest-design-refresh">Linear’s
+design refresh</a></td>
+<td>The source’s tab bar before/after shrinks secondary labels and gives
+the current item a clean silhouette. Separation relies on spacing or
+surface before heavier borders.</td>
+<td>One lower-contrast rule for secondary chrome. Keep active text,
+controls and the focus ring high-contrast. Keep the browser page in
+quiet neutral tones; the dark island owns the activity.</td>
+</tr>
+</tbody>
+</table>
+<p>These are transferable principles, not replicated Apple assets or
+Apple motion values. The preview uses the original project companion, an
+original generated refraction wallpaper, and simple CSS surfaces.
+Apple’s public illustrations are measurement references, not runtime
+assets. The preview uses the native system font where the browser
+supplies it; it does not bundle Apple’s font. Reference snapshots do not
+establish Apple’s animating curves or native compositor. Any future
+platform-specific asset goes through a separate rights check.</p>
+<h2 id="visual-system-and-component-rules">3. Visual system and
+component rules</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Website standard</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Composition</td>
+<td>Desktop: centered product title, one centered demo, then
+reading-width practical details. 980px max canvas, 24px edge minimum;
+narrow layout uses a stacked header and the full-width demo with an 8px
+outer gutter. At small widths or increased text size, allow a taller
+stage instead of clipping.</td>
+</tr>
+<tr class="even">
+<td>Color</td>
+<td>Scene page <code>#080a0e</code>, main text <code>#f6f7fa</code>,
+muted <code>#afb9c9</code>, island <code>#000</code>. The previous light
+treatment is the comparison baseline, not this page’s palette. Sampled
+Mac AirDrop fills <code>#002b58</code> and <code>#525252</code>; iOS
+ActivityKit accent <code>#64d2ff</code> on <code>#1a3948</code>. Mac
+action text and focus rings use higher contrast for web access. Reserve
+accent for meaningful state, action or focus. Do not use color alone.
+Main text sits on solid material; decoration never determines
+legibility.</td>
+</tr>
+<tr class="odd">
+<td>Shape and scale</td>
+<td>Mac AirDrop reference: about 234px across in the public 980px crop;
+expanded demo uses 234px with a 29px estimated radius. iOS ActivityKit
+2× sample: 444×74 image pixels compact, ≈740×320 expanded; demo caps
+width at 222/370 CSS px, uses a 37px visual compact capsule in a ≥44px
+hit area, and uses a 42px estimated expanded radius. Narrow bounds cap
+the rendered width. Keep the center anchored. The site frame uses 12px;
+action capsules only where their role is clear. These are web CSS
+pixels, not iOS points or native Mac sizes.</td>
+</tr>
+<tr class="even">
+<td>Type</td>
+<td>Short visible labels, system family for dependable rendering. Mac
+reference pass: 21px visual content rail, 13px semibold panel title and
+12px detail. iOS pass: 20px rail, 17px title and 13px detail. Title and
+actions share the same left edge. Large product type, normal reading
+line height, tabular numerals for time. Keep the long product name
+intact by default but allow natural break opportunities at high
+zoom.</td>
+</tr>
+<tr class="odd">
+<td>Navigation</td>
+<td>Site destinations use links; actions use buttons. At small widths
+move nav below the brand, not behind an icon-only menu. Avoid hiding
+content in a persistent fixed/sticky layer.</td>
+</tr>
+<tr class="even">
+<td>Visual QA</td>
+<td>Overlay compact and expanded screenshots at matched width.
+Centerline must not drift; the summary remains easy to locate. Check
+wrapping, focus visibility and stage spacing with long labels, high zoom
+and reduced motion. No green editorial palette, canned gradient behind
+text, gratuitous cards or decorative UI noise.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ux-and-interaction-contract">4. UX and interaction contract</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>State</th>
+<th>Visible summary</th>
+<th>What expansion adds</th>
+<th>How it ends</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Idle</td>
+<td>Ready</td>
+<td>Start a 25-second demo timer</td>
+<td>Tap/click, Enter or Space to start. No autoplay.</td>
+</tr>
+<tr class="even">
+<td>Running</td>
+<td>Focus timer + time</td>
+<td>Pause / Reset</td>
+<td>Collapse does not stop or reset the timer.</td>
+</tr>
+<tr class="odd">
+<td>Paused</td>
+<td>Timer paused + frozen time</td>
+<td>Resume / Reset</td>
+<td>Resume from the retained value; Reset returns to idle.</td>
+</tr>
+<tr class="even">
+<td>Due reminder</td>
+<td>Reminder + text in expanded view</td>
+<td>One specific next action: Snooze 5 sec or Dismiss</td>
+<td>A snoozed reminder becomes available again without replacing focused
+controls. The demo time interval is intentionally shorter than the
+app.</td>
+</tr>
+<tr class="odd">
+<td>Complete</td>
+<td>Timer complete</td>
+<td>Start again / Reset</td>
+<td>Announce completion once, no looping animation.</td>
+</tr>
+<tr class="even">
+<td>JS unavailable</td>
+<td>Plain-language note</td>
+<td>Working source and build links</td>
+<td>No dead controls.</td>
+</tr>
+</tbody>
+</table>
+<p>Persistent navigation is outside the demo; the expanded view is
+inline disclosure, not a dialog. Escape collapses only when interacting
+inside it. Closing from a panel control restores focus to the trigger.
+An explicit Show/Start action moves focus to the trigger so the next Tab
+reaches the controls; an asynchronous event does not. The browser
+preview simulates reminders and has no microphone, OS integration or
+account requests.</p>
+<h2 id="motion-specification">5. Motion specification</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Beat</th>
+<th>Proposed token</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Activate and reverse</td>
+<td>280ms width/radius, easing
+<code>cubic-bezier(.22,1,.36,1)</code></td>
+<td>Starts on input, keeps center, can reverse without stale state; no
+spring overshoot or forced delay before clicking again.</td>
+</tr>
+<tr class="even">
+<td>Actions enter</td>
+<td>160ms opacity + 4px travel, 35ms delay</td>
+<td>Text stays legible at rest; controls are immediately real and
+keyboard reachable.</td>
+</tr>
+<tr class="odd">
+<td>Chevron</td>
+<td>180ms rotation</td>
+<td>Mirrors expanded state but never the only state indication.</td>
+</tr>
+<tr class="even">
+<td>Timer update</td>
+<td>No animation</td>
+<td>Fixed-width glyphs, no digit hopping or background pulses.</td>
+</tr>
+<tr class="odd">
+<td>Snooze/complete</td>
+<td>State and polite status; no forced focus / scroll</td>
+<td>No interruption of a current action; never announce every
+second.</td>
+</tr>
+<tr class="even">
+<td>Reduced motion</td>
+<td>0ms for reveal, rotation and shape transitions</td>
+<td>Same information and functions remain available. No sound, haptic or
+autoplay.</td>
+</tr>
+</tbody>
+</table>
+<p>Leave decorative effects static, constrain width animation to the
+demo, and prefer composited properties for content. If profiling on
+lower-end phones shows dropped frames, remove width animation before
+changing the hierarchy. Do not copy native transition durations from
+screenshots.</p>
+<h2 id="ax-web-accessibility-release-gate">6. AX / web accessibility
+release gate</h2>
+<p>Target <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2 AA</a>, not a
+certification claim. Preview policies:</p>
+<ul>
+<li><strong>Perceivable:</strong> normal text at least 4.5:1, large text
+at least 3:1, focused/essential non-text cues at least 3:1. Provide
+explicit names for links/buttons; illustration and linework are
+decorative. Test 200% text scaling and reflow at 320 CSS px. Keep nav
+readable with forced colors; optional background is removed there.</li>
+<li><strong>Operable:</strong> 44×44 CSS px project target where
+practical for standalone controls; at least the applicable WCAG 2.2
+24×24 minimum or a documented exception. Scan actual hit boxes rather
+than icon pixels. Use visible keyboard focus, unhidden by sticky chrome.
+No hover, drag, long press or color as the only path.</li>
+<li><strong>Accessible state:</strong> native buttons and links,
+<code>aria-expanded</code> and <code>aria-controls</code> for
+disclosure, hidden panel removed from navigation, non-live timer plus a
+separate polite live region for meaningful events. When an explicit
+action opens the panel, focus leads to it; async updates never move
+focus.</li>
+<li><strong>Manual before public launch:</strong> Safari/iOS VoiceOver
+and Windows NVDA/Firefox or Chrome; keyboard from first link through
+reload; VoiceOver touch exploration of timer and control names; rapid
+tap reversal in real animation; forced colors / increased contrast; text
+spacing and zoom; mobile touch-target audit; Web Vitals and low-end
+Android profile. Check readable content on slow/no JS and
+attribution/license on all reused assets. Do not label unrun checks
+“passed.”</li>
+</ul>
+<h2 id="run-the-checks">7. Run the checks</h2>
+<p><code>qa.py</code> exercises actual interactions in Chromium.
+Requires Python Playwright and a compatible Chromium; use
+<code>CHROMIUM_PATH</code> if it is not Playwright’s installed browser.
+Run <code>python qa.py</code> from this folder. It records
+desktop/mobile screenshots separately. No screen-reader hardware, native
+macOS/iOS controls, or public deployment is included in this pass.</p>
+<h2 id="library-implementation">8. Library implementation</h2>
+<p>The platform switch uses the actual <a
+href="https://uiarc.dev/components/segmented-control">Arc UI Segmented
+Control</a> and its original Motion tokens. The original TSX and CSS
+module are vendored without changes under <code>ui-source/arc</code>;
+their exact content hashes are recorded in
+<code>ui-source/upstream-sha256.json</code>. This wrapper supplies
+website color and spacing variables, mounts the control outside the demo
+surface, and maps its values to the existing renderer. Switching
+platform does not remount or reset the island. Auto follows the
+viewport; macOS and iOS let you compare either presentation without
+changing devices. Only the switch adds a dependency: the preview is
+prebundled and opens offline with no installs or network fetches. See
+<code>site/vendor/licenses</code> for included notices.</p>
+<p>Rebuild from <code>ui-source</code> with <code>npm ci</code> and
+<code>npm run build</code>. The runtime bundle is already in
+<code>site/vendor</code>.</p>
+<h2 id="refract-motion-pass">9. Refract motion pass</h2>
+<p>The active island is still the tested Apple-reference layout. The
+scene around it now hosts one original cold-blue glass wallpaper
+(locally bundled), retains labels and affordances, and moves only the
+background when activity changes. The timer has a decorative progress
+line tied to the actual countdown. Pause freezes it; expiry reaches
+full; reset clears it. Normal motion settles after input; no idle loop.
+Reduced motion stops wallpaper movement and makes the progress change
+immediate. The page still works without loading external artwork or
+code.</p>
+<h2 id="launch-page-direction">10. Launch-page direction</h2>
+<p><a
+href="https://www.apple.com/macbook-pro/proled-xdr-display/">MacBook
+Pro’s product page</a> puts the product name, one action, and a large
+product visual before supporting details. <a
+href="https://developer.apple.com/videos/play/wwdc2025/219/">Meet Liquid
+Glass</a> places translucent material on the navigation/controls layer,
+not on content that needs to be easy to read. Applied here: a sticky
+translucent product bar with an opaque fallback, centered title and one
+blue demo action, a wide real demo on a near-black stage, and a quiet
+light section for source/build details. No Apple wordmark, device
+imagery, fonts, or copy are bundled. The Apple native reference
+measurements are still scoped to the simulated island rather than the
+marketing page. The Jump to demo link lands on a labelled region below
+the sticky bar; keyboard focus and reduced motion are tested, manual
+assistive-tech review remains open.</p>
+<h2 id="light-direction-current">11. Light direction (current)</h2>
+<p>This supersedes the dark Launch and Refract page treatments in
+sections 9–10. The current page is white. The working black notch is the
+only large visual element. The main action is Start timer, with Show
+reminder as a text-style alternative. There is no wallpaper, simulated
+menubar, or enclosing demo card. The real Arc UI switch remains in the
+closed-by-default Compare macOS and iOS disclosure. Measured shape and
+inset values, reduced motion support, the demo mechanics, and keyboard
+behaviour remain unchanged.</p>
+<h2 id="concurrent-activities-current">12. Concurrent activities
+(current)</h2>
+<p>Web focus and reminder are separate activities now. While one is
+selected, the other appears in a distinct small control. A returning
+reminder never replaces the button currently being used. The timer keeps
+its actual deadline across switches; elapsed progress is tied to time,
+not to animation. The existing Arc UI platform selector remains built
+from its original registry source.</p>
+<p>The landing footer takes its restrained layout cue from the public
+screenshot of <a
+href="https://motionsites.ai/?prompt=macos-widget">MotionSites’ macOS
+widget</a>: product context grouped together, links separate, no
+competing action. The reference screenshot was inspected. The full
+prompt was not available after the account’s free quota and isn’t
+included or claimed as the source of this page. This version
+deliberately does not reintroduce wallpaper or simulated OS chrome.</p>
+</body>
+</html>

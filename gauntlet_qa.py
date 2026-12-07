@@ -64,12 +64,14 @@ def restart_reminder(p):
         nav(page,"tasks");page.locator("#task-input").fill("Persisted check");page.locator("#task-input").press("Enter")
         c.close()
         c=context(p,d);page=c.pages[0];visit(page,FIXED+timedelta(seconds=20))
-        expect(page.locator("#notice")).to_contain_text("stretch after reopen")
+        expect(page.locator("#reminder-alert-text")).to_have_text("stretch after reopen")
         assert getstate(page)["reminders"][0]["fired"] is True
         nav(page,"tasks");expect(page.get_by_text("Persisted check",exact=True)).to_be_visible()
         c.close()
         c=context(p,d);page=c.pages[0];visit(page,FIXED+timedelta(seconds=60))
-        expect(page.locator("#notice")).not_to_be_visible()
+        expect(page.locator("#reminder-alert-text")).to_have_text("stretch after reopen")
+        page.locator("#reminder-dismiss").click()
+        expect(page.locator("#reminder-alert")).not_to_be_visible()
         nav(page,"tasks");expect(page.locator("#reminder-list")).to_contain_text("Done")
         assert len(getstate(page)["reminders"])==1
         c.close()
@@ -82,7 +84,7 @@ def expiry_edit(p):
         page.clock.fast_forward(5500)
         assert task.is_visible() and task.evaluate("el=>document.activeElement===el"),"Reminder forced the user out of an active Planner field"
         assert task.input_value()=="Unsubmitted text"
-        expect(page.locator("#notice")).to_contain_text("stretch")
+        expect(page.locator("#reminder-alert-text")).to_have_text("stretch")
         c.close()
 
 def collapsed_due(p):
@@ -92,8 +94,33 @@ def collapsed_due(p):
         page.keyboard.press("Escape")
         expect(page.locator("#notch-toggle")).to_have_attribute("aria-expanded","false")
         page.clock.fast_forward(1400)
-        expect(page.locator("#notice")).to_contain_text("stand")
+        expect(page.locator("#reminder-alert-text")).to_have_text("stand")
         expect(page.locator("#notch-toggle")).to_have_attribute("aria-expanded","true")
+        c.close()
+
+def snooze_queue(p):
+    with TemporaryDirectory() as d:
+        c=context(p,d,320,568);page=c.pages[0];visit(page)
+        nav(page,"command")
+        command(page,"remind me in five seconds to send the draft")
+        command(page,"remind me in 6 seconds to stand up")
+        page.clock.fast_forward(7000)
+        expect(page.locator("#reminder-alert-count")).to_have_text("1 of 2 reminders")
+        expect(page.locator("#reminder-alert-text")).to_have_text("send the draft")
+        assert page.locator("#reminder-alert").evaluate("e=>e.scrollWidth<=e.clientWidth")
+        if os.environ.get("ENOCH_ALERT_SCREEN"):page.screenshot(path=os.environ["ENOCH_ALERT_SCREEN"],animations="disabled")
+        page.locator("#reminder-snooze").click()
+        expect(page.locator("#reminder-alert-text")).to_have_text("stand up")
+        page.locator("#reminder-dismiss").click()
+        expect(page.locator("#reminder-alert")).to_be_hidden()
+        expect(page.locator('nav [aria-pressed="true"]')).to_be_focused()
+        page.clock.fast_forward(301000)
+        expect(page.locator("#reminder-alert-text")).to_have_text("send the draft")
+        page.reload()
+        expect(page.locator("#reminder-alert-text")).to_have_text("send the draft")
+        page.locator("#reminder-dismiss").click()
+        page.reload()
+        expect(page.locator("#reminder-alert")).to_be_hidden()
         c.close()
 
 def keyboard_transitions(p):
@@ -176,7 +203,7 @@ def useful_commands(p):
 
 if __name__=="__main__":
     with sync_playwright() as p:
-        for label,fn in (("focus across first-window close/relaunch and expiry",focus_reopen),("reminder, tasks, one-time fire across browser restarts",restart_reminder),("reminder leaves current editing and focus intact",expiry_edit),("collapsed notch reopens for due reminder",collapsed_due),("rapid keyboard transitions and 320px navigation",keyboard_transitions),("invalid input and no unapproved outgoing network",invalid_and_network),("mocked on-device mic double-tap cancels pending start",mic_race),("due-date capture, next-task recommendation and focus commands",useful_commands)):
+        for label,fn in (("focus across first-window close/relaunch and expiry",focus_reopen),("reminder, tasks, one-time fire across browser restarts",restart_reminder),("reminder leaves current editing and focus intact",expiry_edit),("collapsed notch reopens for due reminder",collapsed_due),("queue, snooze, dismiss and restart at 320px",snooze_queue),("rapid keyboard transitions and 320px navigation",keyboard_transitions),("invalid input and no unapproved outgoing network",invalid_and_network),("mocked on-device mic double-tap cancels pending start",mic_race),("due-date capture, next-task recommendation and focus commands",useful_commands)):
             case(label, lambda fn=fn: fn(p))
     print(json.dumps({"passes":PASSED,"failures":FAIL},indent=2),flush=True)
     raise SystemExit(bool(FAIL))

@@ -40,3 +40,4 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python verify.py
       - run: python gauntlet_qa.py
+      - run: python website/qa.py

@@ -50,7 +50,13 @@ jobs:
           npm install --prefix $smoke --ignore-scripts --no-audit --no-fund --no-save playwright@1.65.2 playwright-core@1.65.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PLAYWRIGHT_MODULE = Join-Path $smoke 'node_modules/playwright/test'
-          $env:ELECTRON_EXE = (Resolve-Path 'dist/win-unpacked/EnochEvilClone.exe').Path
+          $zip = @(Get-ChildItem 'dist/EnochEvilClone-*-win-x64.zip')
+          if ($zip.Count -ne 1) { throw 'Expected exactly one verified portable ZIP' }
+          $extracted = Join-Path $env:RUNNER_TEMP 'notch-portable'
+          Expand-Archive -LiteralPath $zip[0].FullName -DestinationPath $extracted
+          $exe = @(Get-ChildItem $extracted -Filter 'EnochEvilClone.exe' -Recurse -File)
+          if ($exe.Count -ne 1) { throw 'Expected one extracted EnochEvilClone.exe' }
+          $env:ELECTRON_EXE = $exe[0].FullName
           $env:NOTCH_PACKAGED = '1'
           node qa/native-smoke.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

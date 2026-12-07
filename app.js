@@ -24,6 +24,7 @@
     $("notch").dataset.open=String(value);
     $("notch-toggle").setAttribute("aria-expanded",String(value));
     window.notchDesktop?.resize(value);
+    renderCompact();
     if(!value) $("notch-toggle").focus({preventScroll:true});
   }
   function view(key){
@@ -61,14 +62,51 @@
     if(ordered[0]?.due) return `${ordered[0].text} is due ${fmt(ordered[0].due,{weekday:"short",hour:"numeric",minute:"2-digit"})}. ${tasks.length} open in total.`;
     return `${tasks.length} open ${tasks.length===1?"task":"tasks"}. ${tasks.map(t=>t.text).join("; ")}.`;
   }
+  function renderCompact(now=Date.now()){
+    const count=C.unreadReminders(state).length;
+    const seconds=state.focusUntil?Math.max(0,Math.ceil((state.focusUntil-now)/1000)):null;
+    const active=seconds!==null;
+    const formatted=active?`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`:"";
+    const label=active?"Focus":count?"Reminder":state.name;
+    const shown=$("notch").dataset.open!=="true";
+    $("notch").dataset.live=active?"focus":count?"reminder":"idle";
+    text("compact-label",label);
+    const time=$("compact-time"),badge=$("compact-reminders");
+    if(time.textContent!==formatted)time.textContent=formatted;
+    time.hidden=!active;
+    badge.hidden=!count;
+    if(badge.textContent!==String(count))badge.textContent=String(count);
+    // Keep the accessible name stable while seconds tick; time is separately readable.
+    const cue=[active?"focus timer":"",count?`${count} unread ${count===1?"reminder":"reminders"}`:""].filter(Boolean).join(", ");
+    const name=shown?`Open notch${cue?": "+cue:""}`:"Close notch";
+    const toggle=$("notch-toggle");
+    if(toggle.getAttribute("aria-label")!==name)toggle.setAttribute("aria-label",name);
+    if(shown&&active){if(toggle.getAttribute("aria-describedby")!=="compact-time")toggle.setAttribute("aria-describedby","compact-time");}
+    else toggle.removeAttribute("aria-describedby");
+  }
+  function renderReminder(){
+    const reminders=C.unreadReminders(state);
+    const r=reminders[0];
+    $("reminder-alert").hidden=!r;
+    text("reminder-alert-text",r?r.text:"");
+    text("reminder-alert-count",reminders.length>1?`1 of ${reminders.length} reminders`:"Reminder");
+  }
+  function handleReminder(action){
+    const r=C.unreadReminders(state)[0];
+    if(!r||!C.resolveReminder(state,r.id,action))return;
+    const hadAlertFocus=$("reminder-alert").contains(document.activeElement);
+    commit();
+    if(hadAlertFocus&&!C.unreadReminders(state).length) {
+      document.querySelector('nav [aria-pressed="true"]')?.focus({preventScroll:true});
+    }
+  }
   function render(){
     const openTasks=C.upcoming(state).ordered;
     const hit=state.targets.filter(t=>t.count>=t.goal).length;
     text("task-count",`${openTasks.length} open`);
     text("target-count",`${hit}/${state.targets.length} hit`);
     text("assistant-name",state.name);
-    const sleepName=document.querySelector(".sleeping");
-    if(sleepName&&sleepName.lastChild?.nodeType===3)sleepName.lastChild.nodeValue=" "+state.name;
+    $("compact-setting").checked=state.compactReminders===true;
     if($("volume"))$("volume").value=state.volume;
     text("volume-label",`${state.volume}%`);
     if($("mute-toggle")){$("mute-toggle").setAttribute("aria-pressed",String(state.muted));text("mute-toggle",state.muted?"Unmute":"Mute");}
@@ -123,10 +161,12 @@
       : n ? `I’m ${state.name}. ${n} ${n===1?"thing":"things"} on your list today. Shall we start?` : "You’re all caught up for today.";
     text("brief-summary",brief);
     if($("clear-samples"))$("clear-samples").hidden=!state.tasks.some(t=>t.sample===true);
+    renderReminder();
     tick(false);
   }
   function tick(allowEvents=true){
     const now=Date.now(), d=new Date(now), h=d.getHours();
+    renderCompact(now);
     text("clock",fmt(d));text("date",fmt(d,{weekday:"long",month:"short",day:"numeric"}));
     text("greeting", h<12?"Good morning.":h<17?"Good afternoon.":"Good evening.");
     if(state.focusUntil){
@@ -134,11 +174,12 @@
       text("focus-state",`${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}`);
     } else text("focus-state","Start 25 min");
     if(allowEvents){
-      const prior=state.day; C.rollover(state,now);const due=C.takeDue(state,now);
+      const prior=state.day, focusCompleted=!!state.focusUntil&&state.focusUntil<=now; C.rollover(state,now);const due=C.takeDue(state,now);
       if(due.length || prior!==state.day) commit();
       if(due.length) {
-        if($("notch").dataset.open!=="true"){open(true);view("brief");}
-        text("notice",due.join(" · "));$("notice")?.removeAttribute("hidden");say(due.join(". "));
+        if($("notch").dataset.open!=="true"&&(state.compactReminders!==true||focusCompleted)){open(true);view("brief");}
+        if(focusCompleted){text("notice","Focus complete");$("notice")?.removeAttribute("hidden");}
+        say(due.join(". "));
       }
     }
   }
@@ -234,6 +275,9 @@
       view("command");r.start();
     }catch{if(generation===micGeneration){micPending=false;microphone=null;micText("Mic unavailable. Type a command instead.");view("command");}}
   }
+  on("reminder-snooze","click",()=>handleReminder("snooze"));
+  on("reminder-dismiss","click",()=>handleReminder("dismiss"));
+  on("compact-setting","change",e=>{state.compactReminders=e.target.checked;save();});
   on("notch-toggle","click",()=>open($("notch").dataset.open!=="true"));
   $$("[data-view]").forEach(b=>b.addEventListener("click",()=>view(b.dataset.view)));
   document.addEventListener("keydown",e=>{
