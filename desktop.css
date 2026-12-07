@@ -9,10 +9,11 @@ html.desktop #notch[data-open=false]{width:min(204px,calc(100% - 24px))}
 html.desktop #notch[data-open=true]{border-radius:0 0 28px 28px}
 html.desktop #notch[data-open=true] #notch-toggle{height:34px}
 html.desktop #surface{padding:4px 20px 18px}
-html.desktop #surface [data-panel=brief] .speech-row{gap:14px;align-items:center}
+html.desktop #surface [data-panel=brief] .speech-row{gap:16px;align-items:center;max-inline-size:316px;margin-inline:auto}
 html.desktop #surface [data-panel=brief] .avatar{width:74px;height:82px}
 html.desktop #surface [data-panel=brief] .bubble{
   padding:10px 0;min-height:0;display:grid;gap:3px;
+  justify-content:start;overflow-wrap:anywhere;
   background:none;border-radius:0
 }
 html.desktop #surface [data-panel=brief] .bubble b{

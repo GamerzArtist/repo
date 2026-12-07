@@ -34,6 +34,14 @@ async function main(){
     if(process.env.ELECTRON_HEADLESS!=="1")assert.equal(expanded.top,true);
     assert.equal(expanded.width,524);
     await expect(page.locator("html")).toHaveClass(/desktop/);
+    const header = await page.locator(".speech-row").boundingBox();
+    const avatar = await page.locator(".speech-row .avatar").boundingBox();
+    const heading = await page.locator("#greeting").boundingBox();
+    const main = await page.locator("#surface").boundingBox();
+    assert.ok(Math.abs((header.x + header.width / 2) - (main.x + main.width / 2)) <= 1,
+      "the Brief header should be centered as a group");
+    assert.ok(Math.abs(heading.x - (avatar.x + avatar.width) - 16) <= 1,
+      "the greeting should remain anchored next to its avatar");
     if(process.env.BRIEF_SCREEN)await page.screenshot({path:process.env.BRIEF_SCREEN,animations:"disabled"});
     await expect.poll(async()=>page.locator(".menu").evaluate(e=>getComputedStyle(e).display)).toBe("none");
     await page.locator("#notch-toggle").click();
