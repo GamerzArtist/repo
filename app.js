@@ -159,9 +159,17 @@
       const minus=button("−","Subtract one "+t.label,()=>{C.increment(t,-1);commit();$(minus.id)?.focus();});minus.id="_minus_"+t.id;
       row.append(detail,minus,plus);return row;
     },"No targets yet.");
-    fill("reminder-list",state.reminders,t=>{
+    fill("reminder-list",state.reminders,(t,index)=>{
       const row=el("li",undefined,t.fired?"done":"");
-      const remove=button("×","Remove "+t.text,()=>{state.reminders=state.reminders.filter(x=>x.id!==t.id);commit();});
+      const remove=button("×","Remove "+t.text,()=>{
+        const restore=document.activeElement===remove;
+        state.reminders=state.reminders.filter(x=>x.id!==t.id);commit();
+        if(restore){
+          const neighbor=state.reminders[index]||state.reminders[index-1];
+          const next=(neighbor && $("_remove_reminder_"+neighbor.id))||$("reminder-input");
+          next?.focus();
+        }
+      });
       remove.id="_remove_reminder_"+t.id;
       row.append(el("span",t.text),el("time",t.fired?"Done":fmt(t.at)),remove);
       return row;

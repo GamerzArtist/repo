@@ -55,6 +55,24 @@ async function main(){
     await page.locator("#task-input").fill("Persist this native task");
     await page.locator("#task-input").press("Enter");
     await expect(page.getByText("Persist this native task",{exact:true})).toBeVisible();
+    const reminderTimes=await page.evaluate(()=>[60,90].map(minutes=>{
+      const d=new Date(Date.now()+minutes*60000);
+      return [d.getHours(),d.getMinutes()].map(x=>String(x).padStart(2,"0")).join(":");
+    }));
+    for(const [index,name] of ["First planner reminder","Second planner reminder"].entries()){
+      await page.locator("#reminder-input").fill(name);
+      await page.locator("#reminder-time").fill(reminderTimes[index]);
+      await page.locator("#reminder-form button").click();
+    }
+    const firstRemove=page.getByRole("button",{name:"Remove First planner reminder"});
+    const secondRemove=page.getByRole("button",{name:"Remove Second planner reminder"});
+    await firstRemove.focus();
+    await page.keyboard.press("Enter");
+    await expect(firstRemove).toHaveCount(0);
+    await expect(secondRemove).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(secondRemove).toHaveCount(0);
+    await expect(page.locator("#reminder-input")).toBeFocused();
     const deadline=await page.evaluate(()=>{const d=new Date(Date.now()+20*60000);return [d.getHours(),d.getMinutes()].map(x=>String(x).padStart(2,"0")).join(":");});
     const tomorrow=(await page.evaluate(()=>new Date(Date.now()+20*60000).getDate()!==new Date().getDate()))?"tomorrow":"today";
     await page.locator("#task-input").fill("Review private draft "+tomorrow+" at "+deadline);
