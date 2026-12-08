@@ -143,6 +143,9 @@ with sync_playwright() as p:
   page.emulate_media(forced_colors="active")
   expect(page.locator("#demo-title")).to_have_text("Live demo")
   expect(page.locator("#primary")).to_be_visible()
+  assert page.locator("#timer").evaluate("el=>getComputedStyle(el).borderTopWidth")=="1px"
+  assert page.locator(".scene-progress").evaluate("el=>getComputedStyle(el).borderTopWidth")=="1px"
+  assert page.locator(".scene-progress i").evaluate("el=>getComputedStyle(el).backgroundColor!==getComputedStyle(el.parentElement).backgroundColor")
   assert not errors,errors
   data.append([width,"pass",{"reduced-motion":reduce,"expanded":geometry,"alignment":align}])
   page.emulate_media(forced_colors="none")

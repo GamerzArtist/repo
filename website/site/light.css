@@ -77,3 +77,10 @@ body{background:#fff}
 .island[data-state=day] .summary-text,.island[data-state=day] .readout{font-size:clamp(12px,.8125rem,17px);white-space:nowrap}
 .island[data-state=day] .summary-text{overflow:hidden;text-overflow:ellipsis}
 .stage:has(.island[data-state=day]) .scene-progress{opacity:0}
+
+/* Keep control boundaries and timer progress when OS contrast mode replaces colors. */
+@media(forced-colors:active){
+ .demo-tools button,.mini-activity{border:1px solid ButtonText}
+ .scene-progress{forced-color-adjust:none;height:4px;border:1px solid CanvasText;background:Canvas}
+ .scene-progress i{forced-color-adjust:none;background:Highlight}
+}
