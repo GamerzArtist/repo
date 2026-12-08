@@ -60,7 +60,7 @@ const metadata = JSON.parse(asar.extractFile(archive, 'package.json'));
 assert.equal(metadata.main, own.main);
 assert.equal(metadata.version, own.version);
 const expected = ['desktop.cjs', 'preload.cjs', 'index.html', 'style.css',
-  'desktop.css', 'app.js', 'core.js', 'assets/companion.svg'];
+  'desktop.css', 'app.js', 'core.js', 'assets/companion.svg', 'LICENSE'];
 const entries = asar.listPackage(archive).map(name => name.replaceAll('\\\\', '/'));
 for (const entry of entries) {
   assert.ok(entry === '/package.json' || entry === '/assets' ||

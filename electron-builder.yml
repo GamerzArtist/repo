@@ -14,9 +14,17 @@ files:
   - core.js
   - style.css
   - assets/companion.svg
+  - LICENSE
 win:
   artifactName: EnochEvilClone-${version}-win-${arch}.${ext}
   signAndEditExecutable: false
 nsis:
   artifactName: EnochEvilClone-${version}-win-${arch}-setup.${ext}
   perMachine: false
+mac:
+  icon: build/icon.icns
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  artifactName: EnochEvilClone-${version}-mac-${arch}.${ext}
+dmg:
+  title: EnochEvilClone

@@ -47,3 +47,11 @@ html.desktop #surface nav button[aria-pressed=true]{
 
 html.desktop #brief-list .brief-priority span{color:#f5f5f7;font-weight:620}
 html.desktop #brief-list .brief-priority button:not(#notch-toggle){border-color:#cf9d60}
+
+/* Retain the native macOS control font, keyboard rings, and accent color.
+   Do not draw a second menu bar inside the notch. */
+html.macos {font-family:system-ui,-apple-system,sans-serif;color-scheme:dark}
+html.macos #surface {scrollbar-width:thin}
+html.macos #surface input[type=range],html.macos #surface input[type=checkbox]{accent-color:AccentColor}
+html.macos :is(button,input):focus-visible{outline:3px solid -webkit-focus-ring-color;outline-offset:2px}
+@media(forced-colors:active){html.macos :is(button,input):focus-visible{outline-color:Highlight}}

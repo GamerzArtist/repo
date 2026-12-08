@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light"><meta name="description" content="Try the EnochEvilClone notch in your browser. An independent open-source desktop planner.">
-<title>EnochEvilClone | Notch demo</title>
+<title>EnochEvilClone · Open-source desktop planner</title>
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="light.css"><link rel="stylesheet" href="vendor/arc-platform.css"><script defer src="demo.js"></script><script defer src="vendor/arc-platform.js"></script>
 
 </head>
@@ -11,20 +11,23 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="product-nav">
   <div class="top shell">
-    <a class="mark" href="#main">EnochEvilClone</a>
-    <nav aria-label="Product"><a class="source" href="https://github.com/GamerzArtist/repo">Source <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9 9 3M4 3h5v5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav>
+    <a class="mark" href="#main"><img src="assets/companion.svg" width="26" height="26" alt="">EnochEvilClone</a>
+    <nav aria-label="Product"><a class="nav-install" href="#install">Install</a><a class="nav-help" href="./support/">Help</a><a class="source" href="https://github.com/GamerzArtist/repo">Source <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9 9 3M4 3h5v5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></a></nav>
   </div>
 </header>
 <main id="main" tabindex="-1">
   <section class="hero shell" aria-labelledby="intro">
 
-    <h1 id="intro">Enoch<wbr>Evil<wbr>Clone</h1>
-    <p>Your next task, timer, and reminders in one glance.</p>
+    <h1 id="intro">Your day, in the notch.</h1>
+    <p>A desktop planner for your next task, focus timer, and reminders.</p>
+    <div class="hero-actions"><a class="hero-primary" id="try-live" href="#demo">Try it live <span aria-hidden="true">↓</span></a><a href="#install">Install options <span aria-hidden="true">›</span></a></div>
 
   </section>
   <section class="lab shell" id="demo" tabindex="-1" aria-labelledby="demo-title">
     <h2 class="sr" id="demo-title">Live demo</h2>
     <div class="stage">
+      <div class="workspace-art" aria-hidden="true"></div>
+      <div class="stage-chrome" aria-hidden="true"><span class="stage-chrome-left"><i></i>Workspace</span><span class="stage-clock"><svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 3.8a10.4 10.4 0 0 1 14 0M3.7 6.6a6.7 6.7 0 0 1 8.6 0M6.4 9.3a2.6 2.6 0 0 1 3.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>9:41</span></div>
       <p id="fallback" class="fallback">The live demo needs JavaScript. The project source and build instructions are still available.</p>
       <div class="island-frame" id="island-frame" hidden>
         <div class="island-group">
@@ -57,20 +60,26 @@
       </div>
       <p class="sr" role="status" id="status" aria-atomic="true"></p>
     </div>
-  </section>
-  <section id="about" class="plain shell" aria-labelledby="about-title">
+    <div class="demo-caption"><p><span class="live-lamp" aria-hidden="true"></span>Live preview <span class="caption-dash">·</span> <span class="dim">Time runs faster here.</span></p>
     <details class="compare" id="compare" hidden>
-      <summary>Compare macOS and iOS</summary>
+      <summary>Preview layout</summary>
       <div id="arc-platform"></div>
     </details>
-    <h2 id="about-title" class="sr">About EnochEvilClone</h2>
-    <p>Browser demo. No install or account.</p>
-    <a href="https://github.com/GamerzArtist/repo/blob/main/docs/RELEASE.md">Windows build instructions <span aria-hidden="true">›</span></a>
+    </div>
+  </section>
+  <section class="install-section shell" id="install" aria-labelledby="install-title">
+    <div class="install-heading"><h2 id="install-title">Get the app.</h2><p>Try it in your browser, or run the desktop app from source.</p></div>
+    <div class="install-paths">
+      <div class="install-row"><div><h3>Browser</h3><p>No account. No installation. Sample activity stays in this tab.</p></div><a href="#demo">Open demo <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9 9 3M4 3h5v5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      <div class="install-row"><div><h3>macOS</h3><p>No signed Mac installer is available yet.</p></div><a href="https://github.com/GamerzArtist/repo/releases">Check releases <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9 9 3M4 3h5v5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      <div class="install-row"><div><h3>From source</h3><p>For developers. See the requirements and build steps before you start.</p></div><a href="./support/">Source setup <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9 9 3M4 3h5v5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+    </div>
   </section>
 </main>
 <footer class="site-end">
   <div class="footer shell">
     <div class="foot-brand"><img src="assets/companion.svg" width="20" height="20" alt=""><span><strong>EnochEvilClone</strong><small>Independent · MIT licensed</small></span></div>
+    <nav aria-label="Project resources"><a href="./support/">Support</a><a href="./community/">Community</a><a href="./privacy/">Privacy</a><a href="./licenses/">Licenses</a><a href="./terms/">Terms</a></nav>
     <p>Inspired by <a href="https://enoch.monster13liar.xyz/">Enoch</a>. Not affiliated with Apple or Enoch.</p>
   </div>
 </footer>

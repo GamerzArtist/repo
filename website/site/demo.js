@@ -140,3 +140,12 @@ function syncPlatform(){
 platformMedia.addEventListener("change",syncPlatform);
 $("demo").addEventListener("enoch-platform",syncPlatform);
 syncPlatform();
+
+// Preserve an activity in progress; first-time visitors land on an actionable preview.
+for(const link of document.querySelectorAll('a[href="#demo"]'))link.addEventListener("click",event=>{
+ if(event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+ event.preventDefault();
+ $("demo").scrollIntoView({block:"start"});
+ show(true);
+ toggle.focus({preventScroll:true});
+});

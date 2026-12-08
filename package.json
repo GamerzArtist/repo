@@ -9,7 +9,10 @@
     "start": "electron .",
     "test": "node --test",
     "pack:win": "electron-builder --win zip --x64 --publish never",
-    "pack:win:installer": "electron-builder --win zip nsis --x64 --publish never"
+    "pack:win:installer": "electron-builder --win zip nsis --x64 --publish never",
+    "pack:mac": "electron-builder --mac dmg --arm64 --publish never",
+    "pack:mac:dir": "electron-builder --mac --dir --arm64 --publish never",
+    "verify:mac:release": "bash qa/verify-macos-release.sh"
   },
   "devDependencies": {
     "electron": "45.6.1",

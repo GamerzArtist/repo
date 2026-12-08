@@ -1,5 +1,5 @@
 "use strict";
-const {app,BrowserWindow,Menu,ipcMain,screen,shell} = require("electron");
+const {app,BrowserWindow,Menu,Tray,nativeImage,ipcMain,screen,shell} = require("electron");
 const path = require("node:path");
 const {existsSync} = require("node:fs");
 // Keep existing local tasks available after the rename. Do not override a supplied profile.
@@ -10,7 +10,36 @@ if (!process.argv.some(arg => arg === "--user-data-dir" || arg.startsWith("--use
 const {pathToFileURL} = require("node:url");
 const localPage=path.join(__dirname,"index.html");
 const trustedPage=pathToFileURL(localPage).href;
-let notch, expanded=true, quitting=false;
+let notch, statusItem, expanded=true, quitting=false;
+const isMac=process.platform==="darwin";
+function showPanel(panel){
+  if(!notch || notch.isDestroyed())return;
+  if(notch.webContents.getURL()!==trustedPage)return;
+  if(isMac)app.show();
+  notch.show();
+  notch.focus();
+  notch.webContents.send("notch:show-panel",panel);
+}
+function macMenus(){
+  const item=(label,panel,accelerator)=>({label,...(accelerator?{accelerator}:{}),click:()=>showPanel(panel)});
+  const settings=item("Settings…","settings","Command+,");
+  const panels=[item("Brief","brief","Command+1"),item("Planner","tasks","Command+2"),item("Controls","controls","Command+3"),item("Ask","command","Command+4")];
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    {label:"EnochEvilClone",submenu:[{role:"about"},{type:"separator"},settings,{type:"separator"},{role:"services"},{type:"separator"},{role:"hide"},{role:"hideOthers"},{role:"unhide"},{type:"separator"},{role:"quit"}]},
+    {role:"editMenu"},
+    {label:"View",submenu:panels},
+    {role:"windowMenu"}
+  ]));
+  // Original 18 pt monochrome template rendered at 2x; the system supplies contrast.
+  const icon=nativeImage.createFromBuffer(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAAoklEQVR4nO2W2wnAIAwAM0pGc5Rs4GiO0hHaFBSK1Bc1aT5ycD+1j0OkCuA4jmMXZCOb2HOTKb8TV2MCe2wMqT3yN6ZjpEJqh1EoPDNvM4W9oKgYU4y9oJ0LeNbUC9KOKS4HUR6nxvUZ6mc/BbXuWUU8iBZiSCPotzVkLojyOFkJkraJuR+jua0DwdjmehMUg8Io5hll5oBWQDB0hHUcx9HiAmeM+pbu+L9/AAAAAElFTkSuQmCC","base64"),{scaleFactor:2});
+  icon.setTemplateImage(true);
+  statusItem=new Tray(icon);
+  statusItem.setToolTip("EnochEvilClone");
+  statusItem.setContextMenu(Menu.buildFromTemplate([
+    item("Open Brief","brief"),item("Add a task…","tasks"),item("Ask…","command"),
+    {type:"separator"},item("Settings…","settings"),{role:"quit"}
+  ]));
+}
 function bounds(open) {
   const display=screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
   const area=display.workArea;
@@ -38,7 +67,8 @@ function create(){
   notch.loadFile(localPage);
 }
 app.whenReady().then(()=>{
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:"EnochEvilClone",submenu:[{role:"quit"}]}]));
+  if(isMac)macMenus();
+  else Menu.setApplicationMenu(Menu.buildFromTemplate([{label:"EnochEvilClone",submenu:[{role:"quit"}]}]));
   ipcMain.on("notch:resize",(event,open)=>{
     if(!trusted(event)||typeof open!=="boolean")return;
     expanded=open;
@@ -53,6 +83,10 @@ app.whenReady().then(()=>{
   screen.on("display-metrics-changed",()=>{if(notch)notch.setBounds(bounds(expanded));});
   create();
 });
-app.on("activate",()=>{if(!notch&&!quitting)create();});
+app.on("activate",()=>{
+  if(quitting)return;
+  if(!notch){create();return;}
+  if(isMac&&!notch.isVisible())showPanel("brief");
+});
 app.on("before-quit",()=>{quitting=true;});
 app.on("window-all-closed",()=>app.quit());

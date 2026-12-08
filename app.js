@@ -6,6 +6,7 @@
   const state=C.read(localStorage);
   if(window.notchDesktop){
     document.documentElement.classList.add("desktop");
+    if(window.notchDesktop.macOS)document.documentElement.classList.add("macos");
     const link=document.createElement("link"); link.rel="stylesheet";link.href="desktop.css";document.head.append(link);
     document.addEventListener("keydown",e=>{
       if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="q"){e.preventDefault();window.notchDesktop.quit();}
@@ -360,7 +361,7 @@
     $("name-input")?.focus();
   });
   on("voice-toggle","click",listen);
-  on("control-mic","click",listen);
+  on("control-mic","click",()=>{if(window.notchDesktop){view("command");$("command-input").focus();}else listen();});
   on("open-music","click",()=>{view("command");command("open Spotify");});
   on("read-brief","click",()=>{
     const brief=nextBrief();text("notice",brief);$("notice")?.removeAttribute("hidden");say(brief);
@@ -377,5 +378,20 @@
   });
   on("deny","click",()=>{pending=null;$("consent").close();result("Cancelled. Nothing opened.");});
   on("consent","cancel",()=>{pending=null;result("Cancelled. Nothing opened.");});
+  if(window.notchDesktop){
+    // Native desktop sessions deliberately deny recording permissions. Do not
+    // offer an unusable mic control or ask for an unavailable permission.
+    $("voice-toggle").hidden=true;
+    $("control-mic").textContent="Type";
+    $("control-mic").setAttribute("aria-label","Type a command");
+    micText("Type a command. This desktop app does not access your microphone.","Typed commands");
+    if(window.notchDesktop.macOS)$("mac-settings-tip").hidden=false;
+  }
+  window.notchDesktop?.onShowPanel?.(key=>{
+    if($("consent").open){$("deny").focus();return;}
+    open(true);view(key);
+    const input={brief:"notch-toggle",tasks:"task-input",controls:"focus-toggle",command:"command-input",settings:"name-input"}[key];
+    $(input)?.focus({preventScroll:false});
+  });
   view(active);render();tick();setInterval(tick,500);
 })();

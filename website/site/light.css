@@ -84,3 +84,58 @@ body{background:#fff}
  .scene-progress{forced-color-adjust:none;height:4px;border:1px solid CanvasText;background:Canvas}
  .scene-progress i{forced-color-adjust:none;background:Highlight}
 }
+/* Product page: one real activity sits against an original contour-study desktop. */
+.top nav .nav-install,.top nav .nav-help{color:#44464a}
+.top .mark img{padding:4px;background:#151718;border-radius:7px}
+.hero.shell{padding:clamp(44px,5.8vw,80px) 0 clamp(24px,3vw,42px)}
+.hero h1{font-size:clamp(2.5rem,6.5vw,5.25rem);letter-spacing:-.067em;font-weight:680;line-height:1.04}
+.hero p{max-width:37ch;margin:auto;font-size:clamp(1rem,1.55vw,1.25rem)}
+.hero-actions{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:19px;flex-wrap:wrap}
+.hero-actions a,.install-paths a,.site-end nav a{color:#0066bf;min-height:44px;display:inline-flex;gap:7px;align-items:center;text-decoration:none}
+.hero-actions a:hover,.install-paths a:hover,.site-end nav a:hover{text-decoration:underline}
+.hero-actions .hero-primary{background:#0071df;color:white;padding:6px 19px;border-radius:999px;font-weight:570}
+.hero-actions .hero-primary:hover{background:#005dbb;text-decoration:none}
+.hero-actions a:focus-visible,.install-paths a:focus-visible{outline-offset:3px}
+.lab.shell{max-width:1100px;width:calc(100% - 56px)}
+.stage,#demo[data-platform=ios] .stage{border:1px solid #697b863d;overflow:hidden;border-radius:22px;padding:0 18px 22px;min-height:330px;align-content:space-between;gap:18px;grid-template-rows:minmax(213px,auto) auto;background:#dfebe7}
+.workspace-art{position:absolute;inset:0;z-index:-2;pointer-events:none;background-image:url("assets/contour-studies.svg");background-size:100% 100%;background-repeat:no-repeat}
+.stage-chrome{position:absolute;inset:0 0 auto;height:33px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;background:#ffffffe3;border-bottom:1px solid #314e541e;color:#354049;font-size:.75rem;font-weight:560;font-variant-numeric:tabular-nums;z-index:-1}
+.stage-chrome-left,.stage-clock{display:inline-flex;align-items:center;gap:7px}.stage-chrome-left i{width:9px;height:9px;border-radius:50%;background:#33424c}
+.island-frame,#demo[data-platform=ios] .island-frame{padding-top:6px;min-height:195px}
+.scene-dock{padding:2px 12px 3px;background:#fffffff2;border:1px solid #ffffffb8;border-radius:999px;box-shadow:0 3px 14px #26313922;max-width:100%;gap:0}
+.demo-tools,.demo-tools button{align-items:center}
+.demo-tools{gap:3px 10px}.demo-tools button,.demo-tools button:first-child{background:none;color:#15262e;padding:4px 6px;font-size:.875rem;line-height:1.3}
+.demo-tools button:first-child:hover,.demo-tools button:not(:first-child):hover{background:none;color:#005dba;text-decoration:underline}
+.demo-tools button:not(:first-child){color:#25363f}.demo-tools button svg{display:inline}
+.scene-progress{height:2px;max-width:75%;background:#b6c0c3}
+.demo-caption{display:flex;justify-content:space-between;gap:0 12px;align-items:start;flex-wrap:wrap;padding:9px 4px}
+.demo-caption>p{min-height:44px;display:flex;align-items:center;gap:6px;color:#243136;font-size:.8125rem;font-weight:600}
+.demo-caption .dim,.caption-dash{color:#515154;font-weight:400}
+.live-lamp{width:7px;height:7px;flex:none;border-radius:50%;background:#00796b}.compare{margin:0;text-align:right}
+.install-section{margin-top:clamp(28px,5.5vw,75px);padding:34px 0 54px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(165px,1fr) minmax(0,1.55fr);gap:30px 45px}
+.install-heading h2{font-size:clamp(2rem,4.7vw,3.7rem);line-height:1.1;letter-spacing:-.058em}
+.install-heading p{margin-top:10px;max-width:30ch;color:var(--muted);line-height:1.4}
+.install-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.install-row:first-child{padding-top:0}.install-row h3{font-size:1.06rem;line-height:1.4;font-weight:620;letter-spacing:-.024em}
+.install-row p,.install-row a{font-size:.875rem;line-height:1.45}.install-row p{color:var(--muted);max-width:35ch}
+.install-row a{flex:none;text-align:right;max-width:42%}
+.site-end nav{display:flex;flex-wrap:wrap;gap:0 14px}.site-end .footer{padding-block:12px 20px}.footer>p{flex-basis:100%}
+@media(max-width:780px){.stage-chrome-left{font-size:0;gap:0}.stage-chrome-left i{display:none}.install-section{gap:20px;grid-template-columns:1fr 1.4fr}}
+@media(max-width:680px){
+ .top nav{gap:12px}.top nav .nav-help{display:none}
+ .lab.shell{width:calc(100% - 24px)}.hero.shell{padding:40px 0 27px}.hero h1{font-size:clamp(2.05rem,9.8vw,3rem)}.hero-actions{margin-top:12px;gap:12px}
+ .stage,#demo[data-platform=ios] .stage{border-radius:17px;min-height:305px;grid-template-rows:minmax(178px,auto) auto;padding:0 8px 11px;gap:12px}
+ .island-frame,#demo[data-platform=ios] .island-frame{min-height:164px}
+ .stage-chrome{height:28px;padding:0 10px}.stage-clock{font-size:0;gap:0}
+ .demo-tools{gap:0 5px}.demo-tools button,.demo-tools button:first-child{font-size:.775rem;padding-inline:4px}.demo-tools button svg{display:none}
+ .scene-dock{padding:0 6px 2px}.compare{text-align:left}.demo-caption{gap:0 9px;padding-block:4px}.demo-caption>p{display:block;padding-top:12px;font-size:.75rem}.demo-caption .live-lamp{display:inline-block;margin-right:3px}
+ .compare summary{font-size:.75rem}.install-section{margin-top:20px;grid-template-columns:1fr;padding:27px 0 36px}
+ .install-row{align-items:flex-start}.site-end .footer{align-items:start}
+}
+#demo:not([data-enhanced=true]) .stage{min-height:165px;grid-template-rows:1fr;align-items:center}
+.fallback{position:relative;background:white;padding:14px;border-radius:12px;margin:30px auto}
+@media(forced-colors:active){.stage,.scene-dock,.hero-primary{border:1px solid CanvasText}.workspace-art{background:none}.stage-chrome{background:Canvas}.hero-actions .hero-primary{color:LinkText}}
+
+.install-row>div,.install-row a{min-width:0;overflow-wrap:anywhere}
+.install-row a svg{flex:none}
+@media(max-width:680px){.install-row{display:grid;grid-template-columns:1fr;gap:0}.install-row a{justify-self:start;max-width:100%;text-align:left}.top nav{min-width:0}.top .mark{flex:1}}

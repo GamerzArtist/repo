@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+ <defs>
+  <linearGradient id="tile" x2=".8" y2="1"><stop stop-color="#fbfcff"/><stop offset="1" stop-color="#d4ddf1"/></linearGradient>
+  <linearGradient id="pulse" x2="1" y2=".12"><stop stop-color="#7cdeff"/><stop offset="1" stop-color="#597cff"/></linearGradient>
+ </defs>
+ <rect x="123" y="123" width="778" height="802" rx="197" fill="#1b325b" opacity=".20"/>
+ <rect x="118" y="97" width="788" height="788" rx="197" fill="url(#tile)" stroke="#c4cee3" stroke-width="5"/>
+ <rect x="227" y="330" width="570" height="324" rx="156" fill="#111827"/>
+ <rect x="237" y="340" width="550" height="304" rx="146" fill="#090d15"/>
+ <path d="M321 501h86l40-58 68 110 42-75 29 23h114" fill="none" stroke="url(#pulse)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="699" cy="501" r="20" fill="#b4e9ff"/>
+</svg>

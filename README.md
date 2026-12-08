@@ -6,7 +6,7 @@ A free, open-source, local-first desktop notch assistant inspired by [Enoch](htt
 
 ## Run and test
 
-Install Node.js 24, then run `npm ci` and `npm start`. This opens the Electron notch. Escape collapses it; Ctrl+Shift+Q quits. See [Windows packaging and release checks](docs/RELEASE.md) before distributing a build. The interface can also be tested from a local development server with the existing split HTML, style and script files.
+Install Node.js 24, then run `npm ci` and `npm start`. This opens the Electron notch. Escape collapses it. On macOS, the menu bar opens the notch, Command–Comma opens Settings, and Command–Q quits. On Windows and Linux, Ctrl+Shift+Q quits. See the [public release gates](docs/PUBLIC-LAUNCH.md) and [Windows packaging notes](docs/RELEASE.md) before distributing a build. The interface can also be tested from a local development server with the existing split HTML, style and script files.
 
 Try these typed requests in **Ask**:
 
@@ -40,3 +40,7 @@ The original source and artwork in this repo are available under the [MIT Licens
 ## Website preview
 
 Open [website/site/index.html](website/site/index.html) locally after cloning. It is the separate light, interactive web preview. It is not part of the Windows package or a deployed website. See [website/README.md](website/README.md) for the design notes and tests.
+
+## Public launch candidate
+
+See [release gates](docs/PUBLIC-LAUNCH.md), [contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md). There is no signed public Mac installer yet.

@@ -1,0 +1,69 @@
+name: macOS package preflight
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - review/enoch-launch-rc
+  pull_request:
+    paths:
+      - .github/workflows/macos.yml
+      - qa/**
+      - '*.cjs'
+      - '*.js'
+      - '*.json'
+      - '*.html'
+      - '*.css'
+      - electron-builder.yml
+      - assets/**
+      - LICENSE
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apple-silicon:
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - run: test "$(uname -m)" = arm64
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - name: Build Apple Silicon test DMG
+        run: npm run pack:mac
+      - name: Install from the DMG and smoke-test the installed app
+        shell: bash
+        run: |
+          set -euo pipefail
+          smoke="$RUNNER_TEMP/notch-native-smoke"
+          npm install --prefix "$smoke" --ignore-scripts --no-audit --no-fund --no-save playwright@1.65.2 playwright-core@1.65.2
+          artifacts=(dist/EnochEvilClone-*-mac-arm64.dmg)
+          test "${#artifacts[@]}" -eq 1
+          dmg="${artifacts[0]}"
+          test -f "$dmg"
+          hdiutil verify "$dmg"
+          mountpoint="$(mktemp -d "$RUNNER_TEMP/notch-dmg.XXXXXXXX")"
+          hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$mountpoint"
+          trap 'hdiutil detach "$mountpoint" -quiet || true' EXIT
+          install_path="$RUNNER_TEMP/EnochEvilClone.app"
+          ditto "$mountpoint/EnochEvilClone.app" "$install_path"
+          exe="$install_path/Contents/MacOS/EnochEvilClone"
+          test -x "$exe"
+          file "$exe" | grep -q arm64
+          test -f "$install_path/Contents/Resources/app.asar"
+          PLAYWRIGHT_MODULE="$smoke/node_modules/playwright/test" ELECTRON_EXE="$exe" NOTCH_PACKAGED=1 node qa/native-smoke.cjs
+          PLAYWRIGHT_MODULE="$smoke/node_modules/playwright/test" ELECTRON_EXE="$exe" NOTCH_PACKAGED=1 node qa/mac-menu-smoke.cjs
+          shasum -a 256 "$dmg"
+      # This is an unsigned/ad-hoc preflight, not a public or notarized release.
