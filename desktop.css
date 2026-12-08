@@ -5,10 +5,13 @@ html.desktop .menu,html.desktop #desktop,html.desktop .credit,html.desktop .desk
 html.desktop #notch{width:min(500px,calc(100% - 24px));box-shadow:none}
 html.desktop #notch[data-open=false]{width:min(204px,calc(100% - 24px))}
 
+/* The native window is the frame; only the panel should scroll. */
+html.desktop,html.desktop body{overflow:clip}
+
 /* Desktop-only, so the public site's platform demos retain their own geometry. */
 html.desktop #notch[data-open=true]{border-radius:0 0 28px 28px}
 html.desktop #notch[data-open=true] #notch-toggle{height:34px}
-html.desktop #surface{padding:4px 20px 18px}
+html.desktop #surface{padding:4px 20px 18px;overscroll-behavior:contain}
 html.desktop #surface [data-panel=brief] .speech-row{gap:16px;align-items:center;max-inline-size:316px;margin-inline:auto}
 html.desktop #surface [data-panel=brief] .avatar{width:74px;height:82px}
 html.desktop #surface [data-panel=brief] .bubble{

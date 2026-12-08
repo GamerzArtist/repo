@@ -52,6 +52,19 @@ async function main(){
     await expect(page.locator("#surface")).toBeVisible();
     await expect.poll(async()=>(await bounds()).width).toBe(524);
     await page.locator('[data-view="tasks"]').click();
+    const surface=page.locator("#surface");
+    const panelBox=await surface.boundingBox();
+    await page.mouse.move(panelBox.x+panelBox.width/2,panelBox.y+panelBox.height/2);
+    await page.mouse.wheel(0,800);
+    await expect.poll(()=>surface.evaluate(e=>e.scrollTop)).toBeGreaterThan(0);
+    assert.deepEqual(await page.evaluate(()=>[
+      document.documentElement.scrollTop,
+      document.documentElement.clientWidth===window.innerWidth,
+      getComputedStyle(document.documentElement).overflowY,
+    ]),[0,true,"clip"],"only the native panel should scroll");
+    await page.locator('[data-view="command"]').focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator('[data-view="settings"]')).toBeFocused();
     await page.locator("#task-input").fill("Persist this native task");
     await page.locator("#task-input").press("Enter");
     await expect(page.getByText("Persist this native task",{exact:true})).toBeVisible();
